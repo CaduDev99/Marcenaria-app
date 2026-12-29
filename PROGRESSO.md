@@ -35,7 +35,16 @@
 - Botão de Configurações virou um ícone redondo de engrenagem (SVG, `42×42`, sem texto) alinhado à direita na mesma linha da data/hora.
 - Painel de Configurações abre/fecha com animação suave e tem botão **Salvar**, que aplica tema e nome no topo e fecha o painel automaticamente.
 - Transições suaves de deslize lateral entre filtros da tela inicial (`Em andamento`/`Concluídos`/`Cancelados`), abas de montagem (`Gaveta`/`Caixa`/`Portas`) e as 4 etapas, além de suporte a gesto de swipe horizontal no celular.
-- Controle de pagamento (`p.pago`) para projetos **Concluídos**: selo vermelho **`⚠ Não pago`**, aviso `X p/ pagar` no cartão *Concluídos*, banner de alerta no topo da aba, ordenação dos não pagos primeiro e botão rápido **`Marcar pago`** / **`Marcar não pago`** (quando pago, vira selo verde **`✓ Pago`**).
+- Controle de pagamento (`p.pago`) para projetos **Concluídos**: selo vermelho **`⚠ Não pago`**, aviso `X p/ pagar` no cartão *Concluídos*, banner de alerta no topo da aba, ordenação dos não pagos primeiro e botão rápido **`Marcar pago`** / **`Marcar não pago`** (pago vira selo verde **`✓ Pago`**).
+
+### Maquete 2D interativa + prévia CSS 3D giratória (Opção A) ✅
+- Nova sub-aba **`Maquete`** dentro de `2. Montar` (`Maquete` | `Gaveta` | `Caixa` | `Portas`), usando automaticamente `L`, `A`, `P` e `E` do projeto (em `mm` ou `cm`).
+- **Editor 2D frontal proporcional:** colunas configuráveis (`1` a `6`, largura `Auto` ou fixa) e blocos de `Cabideiro`, `Gavetas` (com quantidade), `Prateleiras` (com quantidade), `Maleiro`, `Espelho` e `Vão livre` (altura `Auto` ou fixa).
+- **Maleiros adaptáveis:** opção de **maleiro inteiro no topo** (faixa de fora a fora com altura e divisões editáveis) e/ou tipo **Maleiro** dentro de uma coluna específica.
+- **Reorganização:** tocar para editar, mover com setas (`← ↑ ↓ →`), **`⇄ Trocar`** (2 toques, ideal para celular) e arrastar/soltar no desktop; ao trocar um bloco de altura fixa para uma coluna que ficaria vazia acima, completa automaticamente com `Vão livre`.
+- **Prévia “3D Girar” (CSS 3D leve, 100% offline):** girar arrastando com o dedo ou mouse + botões rápidos `Frente`, `Ângulo 3D` e `Outro lado`.
+- **Persistência:** estrutura salva em `p.d.maquete` dentro de cada projeto no `localStorage`, pronta para futura geração automática de peças e plano de corte.
+- Testado em navegador real (390×844, tema escuro): 0 erros de console, 0 estouro horizontal, reorganização, maleiros adaptáveis, giro 3D e persistência após recarregar validados.
 
 ## Decisões de marcenaria e produto confirmadas
 - **Direção do veio:** o marceneiro escolhe a direção do veio **por peça** (vertical, horizontal ou sem veio), em vez de o app fixar sozinho. *(Pendente na lógica: hoje `Portas` e `Fundo` salvam `largura × altura`, fazendo peças altas parecerem não caber em chapas `2750 × 1850` com veio marcado.)*
@@ -45,10 +54,10 @@
 - **Regra de segurança:** se faltar alguma regra de marcenaria, perguntar antes de implementar.
 
 ## Pendências e próximos passos
-1. **Maquete 2D interativa + prévia CSS 3D giratória (Opção A)** com compartimentos reorganizáveis e maleiro adaptável (faixa inteira ou por coluna), salva em `p.maquete`.
-2. **Exportar e importar cópia dos projetos** (backup em arquivo JSON).
-3. **Direção do veio por peça** (horizontal / vertical / sem veio) + separar plano de corte por **material/cor** e mostrar **ordem dos cortes**.
-4. **Testar no celular físico** (teclado numérico, seletor de data, swipe lateral, download/compartilhamento de PDF).
+1. **Exportar e importar cópia dos projetos** (backup em arquivo JSON).
+2. **Direção do veio por peça** (horizontal / vertical / sem veio) + separar plano de corte por **material/cor** e mostrar **ordem dos cortes**.
+3. **Gerar peças automaticamente a partir de `p.d.maquete`** (integrar a maquete às calculadoras e ao plano de corte).
+4. **Testar no celular físico** (teclado numérico, seletor de data, swipe lateral, giro 3D, download/compartilhamento de PDF).
 5. **Validar regras com o marceneiro** usando um móvel real (incluindo escolha de cobertura da dobradiça: total, metade ou embutida).
 6. **Catálogo pronto** de peças, módulos e ferragens.
 7. **Organizar dados da marcenaria e ajustes padrão** numa tela separada de Configurações + prévia visual da logo salva.

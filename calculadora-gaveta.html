@@ -321,11 +321,12 @@ button.mini:hover{background:var(--line)}
   color:var(--tape-ink);
 }
 
-/* ===== Sub-abas (Gaveta / Caixa / Portas) ===== */
-#bg,#bc,#bp,#bj{
-  font-size:.9rem;
+/* ===== Sub-abas (Maquete / Gaveta / Caixa / Portas) ===== */
+#bmaq,#bg,#bc,#bp,#bj{
+  font-size:.82rem;
   min-height:44px;
-  padding:.55rem .3rem;
+  padding:.5rem .2rem;
+  letter-spacing:-.01em;
 }
 
 /* ===== Cartões de Projeto (Tela Inicial) ===== */
@@ -682,12 +683,469 @@ svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:70
   color:var(--ink);
   font-variant-numeric:tabular-nums;
 }
+
+/* ===== Maquete 2D e Prévia 3D (Opção A) ===== */
+.maq-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin:.6rem 0 .7rem;
+  flex-wrap:wrap;
+}
+.maq-meds{
+  font-size:.82rem;
+  font-weight:700;
+  color:var(--soft);
+  font-variant-numeric:tabular-nums;
+}
+.maq-modo{
+  display:inline-grid;
+  grid-template-columns:1fr 1fr;
+  gap:2px;
+  padding:3px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+}
+.maq-modo button{
+  min-height:36px;
+  padding:.3rem .75rem;
+  font-size:.84rem;
+  border-radius:7px;
+  background:transparent;
+  color:var(--soft);
+  border:0;
+  box-shadow:none;
+}
+.maq-modo button[aria-pressed="true"]{
+  background:var(--tape);
+  color:var(--tape-ink);
+}
+.maq-wrap{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.75rem;
+  box-shadow:var(--shadow);
+  margin-bottom:.75rem;
+  touch-action:pan-y;
+}
+.maq-hint{
+  font-size:.78rem;
+  color:var(--soft);
+  margin:0 0 .5rem;
+  text-align:center;
+}
+.maq-erro{
+  margin:.4rem 0 0;
+  padding:.5rem .65rem;
+  border-radius:var(--radius-sm);
+  background:rgba(217,48,37,.1);
+  border:1px solid rgba(217,48,37,.35);
+  color:var(--bad);
+  font-size:.82rem;
+  font-weight:600;
+}
+/* Frame 2D proporcional */
+.maq-2d-outer{
+  display:flex;
+  justify-content:center;
+  padding:.35rem 0 .2rem;
+}
+.maq-frame{
+  position:relative;
+  width:100%;
+  max-width:340px;
+  background:#5c4530;
+  border:4px solid #3f2f20;
+  border-radius:4px;
+  padding:4px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+  user-select:none;
+}
+.maq-topo-faixa{
+  display:flex;
+  gap:4px;
+  flex:none;
+}
+.maq-topo-cell{
+  flex:1;
+  background:linear-gradient(180deg,#e9d9c2 0%,#dcc6a8 100%);
+  border:1px solid #8a6c4c;
+  border-radius:2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:#3f2f20;
+  font-size:.68rem;
+  font-weight:700;
+  text-align:center;
+  padding:2px;
+  min-width:0;
+  overflow:hidden;
+}
+.maq-topo-cell small{color:#6e5338;font-size:.62rem;font-weight:600}
+.maq-cols{
+  flex:1;
+  display:flex;
+  gap:4px;
+  min-height:0;
+}
+.maq-col{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  min-height:0;
+}
+.maq-col-lbl{
+  display:flex;
+  gap:4px;
+  margin-top:.3rem;
+  max-width:340px;
+  width:100%;
+}
+.maq-col-lbl span{
+  text-align:center;
+  font-size:.7rem;
+  font-weight:700;
+  color:var(--soft);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.maq-bloco{
+  position:relative;
+  min-height:26px;
+  border:1.5px solid #8a6c4c;
+  border-radius:2px;
+  background:#efe4d3;
+  color:#2b2117;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:3px;
+  cursor:pointer;
+  overflow:hidden;
+  transition:box-shadow .15s,border-color .15s,transform .12s;
+  touch-action:manipulation;
+}
+.maq-bloco:active{transform:scale(.98)}
+.maq-bloco.sel{
+  border-color:#f2bd1d;
+  box-shadow:0 0 0 2.5px #f2bd1d inset,0 0 8px rgba(242,189,29,.65);
+  z-index:2;
+}
+.maq-bloco.swap-src{
+  border-style:dashed;
+  border-color:#2563eb;
+  box-shadow:0 0 0 2px #2563eb inset;
+  animation:maqPulse 1s ease-in-out infinite alternate;
+}
+.maq-bloco.drag-over{
+  border-color:#16a34a;
+  box-shadow:0 0 0 2.5px #16a34a inset;
+}
+@keyframes maqPulse{from{opacity:.82}to{opacity:1}}
+.maq-tag{
+  position:relative;
+  z-index:2;
+  font-size:.6rem;
+  font-weight:800;
+  line-height:1.15;
+  text-align:center;
+  padding:1px 3px;
+  border-radius:3px;
+  background:rgba(255,255,255,.84);
+  color:#1f2a2e;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.maq-sub{
+  position:relative;
+  z-index:2;
+  font-size:.58rem;
+  font-weight:700;
+  color:#4f3e2d;
+  margin-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+/* Visual de cada tipo de compartimento no 2D */
+.maq-t-cabideiro{background:linear-gradient(180deg,#e9dcc7 0%,#f5ecdf 100%)}
+.maq-t-cabideiro::before{
+  content:"";
+  position:absolute;
+  top:14%;
+  left:6%;
+  right:6%;
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#d1d5db,#6b7280);
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.maq-t-cabideiro::after{
+  content:"";
+  position:absolute;
+  top:calc(14% + 4px);
+  left:22%;
+  right:22%;
+  height:28%;
+  background:repeating-linear-gradient(90deg,rgba(120,90,60,.28) 0 3px,transparent 3px 11px);
+  opacity:.8;
+}
+.maq-t-maleiro{background:linear-gradient(180deg,#e4cfb2 0%,#d7be9b 100%)}
+.maq-t-espelho{
+  background:linear-gradient(135deg,#dbeafe 0%,#f0f9ff 30%,#bfdbfe 52%,#eff6ff 72%,#93c5fd 100%);
+  border-color:#64748b;
+}
+.maq-t-espelho::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(255,255,255,.75);
+  pointer-events:none;
+}
+.maq-t-livre{background:#f5efe6}
+.maq-t-gavetas{
+  padding:2px;
+  gap:2px;
+  justify-content:stretch;
+  background:#8a6c4c;
+}
+.maq-gav-row{
+  flex:1;
+  width:100%;
+  background:linear-gradient(180deg,#f3e5ce 0%,#e5cfa9 100%);
+  border:1px solid #9d7b56;
+  border-radius:1.5px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:6px;
+}
+.maq-gav-row::after{
+  content:"";
+  width:28%;
+  max-width:26px;
+  min-width:8px;
+  height:3px;
+  border-radius:2px;
+  background:#475569;
+}
+.maq-t-gavetas .maq-tag{
+  position:absolute;
+  top:2px;
+  left:2px;
+  font-size:.55rem;
+  padding:0 3px;
+  line-height:1.2;
+}
+.maq-t-prateleiras{
+  padding:0;
+  justify-content:space-evenly;
+  background:#f1e6d6;
+}
+.maq-prat-line{
+  position:absolute;
+  left:0;
+  right:0;
+  height:3px;
+  background:#8a6c4c;
+  pointer-events:none;
+}
+
+/* Painel de edição do bloco selecionado */
+.maq-editor{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.8rem .85rem;
+  margin-bottom:.75rem;
+  box-shadow:var(--shadow);
+}
+.maq-editor-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-bottom:.5rem;
+}
+.maq-editor-head b{font-size:.9rem;color:var(--ink)}
+.maq-move-bar{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.35rem;
+  margin:.65rem 0 .45rem;
+}
+.maq-move-bar button{
+  min-height:42px;
+  padding:.35rem .2rem;
+  font-size:1rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.maq-move-bar button:disabled{opacity:.35;cursor:default}
+.maq-act-bar{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.35rem;
+}
+.maq-act-bar button{
+  min-height:40px;
+  padding:.35rem .25rem;
+  font-size:.78rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.maq-act-bar button.ativo-swap{
+  background:#2563eb;
+  color:#fff;
+  border-color:#2563eb;
+}
+.maq-stepper{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+.maq-stepper button{
+  width:42px;
+  min-height:42px;
+  padding:0;
+  font-size:1.2rem;
+  flex:none;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.maq-stepper span{
+  flex:1;
+  text-align:center;
+  font-weight:800;
+  font-size:1rem;
+  font-variant-numeric:tabular-nums;
+}
+.maq-col-cfg{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:.45rem;
+  margin-top:.55rem;
+}
+
+/* ===== Cena 3D Interativa (CSS 3D leve e offline) ===== */
+.maq-3d-stage{
+  position:relative;
+  width:100%;
+  height:320px;
+  perspective:900px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border-radius:var(--radius-sm);
+  background:radial-gradient(circle at 50% 35%,var(--surface) 0%,var(--bg) 100%);
+  border:1px solid var(--line);
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+}
+.maq-3d-stage:active{cursor:grabbing}
+.maq-3d-obj{
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .08s linear;
+}
+.maq-3d-obj.smooth{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.maq-3d-face{
+  position:absolute;
+  box-sizing:border-box;
+  backface-visibility:visible;
+}
+.m3d-back{
+  background:repeating-linear-gradient(90deg,#c8ab87 0 26px,#c0a27d 26px 28px);
+  border:1px solid #6b5239;
+}
+.m3d-side{
+  background:linear-gradient(90deg,#a6845e 0%,#8c6c4a 100%);
+  border:1px solid #59412b;
+}
+.m3d-top{
+  background:linear-gradient(180deg,#d8bc97 0%,#bd9a72 100%);
+  border:1px solid #59412b;
+}
+.m3d-shelf{
+  background:linear-gradient(180deg,#e0c6a2 0%,#b8966e 100%);
+  border:1px solid #6b5239;
+}
+.m3d-div{
+  background:linear-gradient(90deg,#c2a179 0%,#9e7e59 100%);
+  border:1px solid #6b5239;
+}
+.m3d-rod{
+  background:linear-gradient(180deg,#f3f4f6 0%,#6b7280 55%,#d1d5db 100%);
+  border-radius:3px;
+}
+.m3d-gav-front{
+  background:linear-gradient(180deg,#f4e6cf 0%,#dfc49b 100%);
+  border:1px solid #7d6042;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.m3d-gav-front::after{
+  content:"";
+  width:28%;
+  height:3px;
+  border-radius:2px;
+  background:#334155;
+}
+.m3d-mirror{
+  background:linear-gradient(135deg,rgba(219,234,254,.92) 0%,rgba(255,255,255,.95) 35%,rgba(147,197,253,.88) 65%,rgba(239,246,255,.94) 100%);
+  border:1.5px solid #64748b;
+}
+.m3d-badge{
+  position:absolute;
+  font-size:9px;
+  font-weight:800;
+  padding:1px 4px;
+  border-radius:3px;
+  background:rgba(255,255,255,.82);
+  color:#1f2a2e;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  white-space:nowrap;
+}
+.maq-3d-btns{
+  display:flex;
+  gap:.4rem;
+  margin-top:.55rem;
+}
+.maq-3d-btns button{
+  min-height:36px;
+  padding:.3rem .4rem;
+  font-size:.8rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
 </style>
 </head>
 <body>
 <main>
 <h1>Calculadora de marcenaria</h1>
-<div class="g" style="margin-bottom:1rem;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem"><button type="button" id="bg" aria-pressed="true">Gaveta</button><button type="button" id="bc" aria-pressed="false">Caixa</button><button type="button" id="bp" aria-pressed="false">Portas</button><button type="button" id="bj" aria-pressed="false">Projeto</button></div>
+<div class="g" style="margin-bottom:1rem;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem"><button type="button" id="bmaq" aria-pressed="false">Maquete</button><button type="button" id="bg" aria-pressed="true">Gaveta</button><button type="button" id="bc" aria-pressed="false">Caixa</button><button type="button" id="bp" aria-pressed="false">Portas</button><button type="button" id="bj" aria-pressed="false" hidden>Projeto</button></div>
+<div id="mq" hidden></div>
 <div id="gv">
 <p>Corrediça telescópica, laterais por fora e fundo por baixo.</p>
 <form id="f" novalidate>
@@ -931,21 +1389,22 @@ $('f').addEventListener('submit',e=>{
 });
 
 (()=>{
-  const ordemAbas=['bg','bc','bp','bj'];
+  const ordemAbas=['bmaq','bg','bc','bp','bj'];
   let abaAtual='bg';
   const anima=(el,cls)=>{if(!el)return;el.classList.remove('anim-next','anim-prev','anim-fade');void el.offsetWidth;el.classList.add(cls)};
   const aba=c=>{
     const dir=ordemAbas.indexOf(c)<ordemAbas.indexOf(abaAtual)?'anim-prev':'anim-next';
     const mudou=c!==abaAtual;
     abaAtual=c;
-    [['gv','bg'],['cx','bc'],['pt','bp'],['pj','bj']].forEach(([s,b])=>{
+    [['mq','bmaq'],['gv','bg'],['cx','bc'],['pt','bp'],['pj','bj']].forEach(([s,b])=>{
       const ativo=b===c;
       $(s).hidden=!ativo;
       $(b).setAttribute('aria-pressed',ativo);
       if(ativo&&mudou)anima($(s),dir);
     });
+    if(c==='bmaq'&&window.MQ&&window.MQ.render)window.MQ.render();
   };
-  ['bg','bc','bp','bj'].forEach(b=>$(b).onclick=()=>aba(b));
+  ['bmaq','bg','bc','bp','bj'].forEach(b=>$(b).onclick=()=>aba(b));
   let un='mm';
   const limpa=()=>{$('xres').innerHTML='';$('xe').textContent=''};
   $('xf').addEventListener('input',e=>{
@@ -1230,16 +1689,16 @@ function plano(pecas,C,L,k,gira){
   s1.insertBefore($('jn').closest('label'),s1.firstChild);
   let n=$('omsg'),h=[...pj.querySelectorAll('h2')].find(x=>x.textContent==='Orçamento');
   while(h){const prox=h===n?null:h.nextElementSibling;s4.append(h);h=prox}
-  $('bj').hidden=true;sub.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
-  let ultima='bg',etapaAtual=1;
+  $('bj').hidden=true;sub.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+  let ultima='bmaq',etapaAtual=1;
   const animaEtapa=(el,cls)=>{if(!el)return;el.classList.remove('anim-next','anim-prev','anim-fade');void el.offsetWidth;el.classList.add(cls)};
   const etapa=e=>{
     const dir=e<etapaAtual?'anim-prev':'anim-next';
     const mudou=e!==etapaAtual;
     etapaAtual=e;
-    if(!$('gv').hidden)ultima='bg';if(!$('cx').hidden)ultima='bc';if(!$('pt').hidden)ultima='bp';
+    if(!$('mq').hidden)ultima='bmaq';if(!$('gv').hidden)ultima='bg';if(!$('cx').hidden)ultima='bc';if(!$('pt').hidden)ultima='bp';
     s1.hidden=e!==1;s4.hidden=e!==4;sub.hidden=e!==2;
-    if(e===2)$(ultima).click();else{$('gv').hidden=$('cx').hidden=$('pt').hidden=true}
+    if(e===2)$(ultima).click();else{$('mq').hidden=$('gv').hidden=$('cx').hidden=$('pt').hidden=true}
     pj.hidden=e!==3;
     [1,2,3,4].forEach(i=>$('et'+i).setAttribute('aria-pressed',i===e));
     if(mudou){
@@ -1262,9 +1721,474 @@ function plano(pecas,C,L,k,gira){
     if(ids.some(i=>!(num($(i).value)>0))){$('gm').textContent='Preencha todas as medidas com números positivos.';return}
     $('gm').textContent='';
     [['gL','xL','pL'],['gA','xA','pA'],['gP','xP'],['gE','xE','pE','E'],['gEF','xEF','EF']].forEach(([de,...para])=>para.forEach(i=>manda(i,$(de).value)));
-    ultima='bc';$('gv').hidden=$('pt').hidden=true;$('cx').hidden=false;etapa(2);
+    ultima='bmaq';$('gv').hidden=$('cx').hidden=$('pt').hidden=true;$('mq').hidden=false;etapa(2);
+    if(window.MQ&&window.MQ.render)window.MQ.render();
   };
   etapa(1);
+})();
+</script>
+<script>
+(()=>{
+  const cont=$('mq');if(!cont)return;
+  const TIPOS=[
+    ['cabideiro','Cabideiro'],
+    ['gavetas','Gavetas'],
+    ['prateleiras','Prateleiras'],
+    ['maleiro','Maleiro'],
+    ['espelho','Espelho'],
+    ['livre','Vão livre']
+  ];
+  const nomeTipo=t=>(TIPOS.find(x=>x[0]===t)||[t,t])[1];
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  let uidSeq=1;
+  const uid=p=>p+(Date.now().toString(36))+(uidSeq++);
+  const clone=v=>JSON.parse(JSON.stringify(v));
+
+  const maquetePadrao=()=>({
+    maleiroTopo:{ativo:true,altura:400,qtd:3},
+    colunas:[
+      {id:uid('c'),larguraMm:null,blocos:[{id:uid('b'),tipo:'cabideiro',qtd:1,alturaMm:null}]},
+      {id:uid('c'),larguraMm:null,blocos:[
+        {id:uid('b'),tipo:'espelho',qtd:1,alturaMm:null},
+        {id:uid('b'),tipo:'gavetas',qtd:4,alturaMm:700}
+      ]},
+      {id:uid('c'),larguraMm:null,blocos:[
+        {id:uid('b'),tipo:'maleiro',qtd:1,alturaMm:400},
+        {id:uid('b'),tipo:'prateleiras',qtd:3,alturaMm:null}
+      ]}
+    ]
+  });
+
+  let m=maquetePadrao();
+  let modo='2d';
+  let sel=null;       // {ci, bi}
+  let swapSrc=null;   // {ci, bi}
+  let dragSrc=null;   // {ci, bi}
+  let rotX=-10,rotY=-24;
+  let cfgOpen=false;
+
+  const getUn=()=>$('gu')?$('gu').value:'mm';
+  const getK=()=>getUn()==='cm'?10:1;
+  const fmt=mm=>String(arred(Math.round(mm*10)/10/getK())).replace('.',',');
+  const lerMeds=()=>{
+    const k=getK();
+    const g=id=>Math.max(0,arred(num($(id)?$(id).value:0)*k)||0);
+    return {L:g('gL')||1200,A:g('gA')||2200,P:g('gP')||550,E:g('gE')||15};
+  };
+
+  const notificaSalva=()=>{cont.dispatchEvent(new Event('input',{bubbles:true}))};
+
+  // Normaliza estrutura vinda de projeto antigo/JSON
+  const normaliza=d=>{
+    if(!d||!Array.isArray(d.colunas)||!d.colunas.length)return maquetePadrao();
+    const mt=d.maleiroTopo||{ativo:false,altura:400,qtd:d.colunas.length};
+    return {
+      maleiroTopo:{
+        ativo:Boolean(mt.ativo),
+        altura:Math.max(100,Number(mt.altura)||400),
+        qtd:Math.max(1,Math.min(6,parseInt(mt.qtd,10)||1))
+      },
+      colunas:d.colunas.slice(0,6).map(col=>({
+        id:col.id||uid('c'),
+        larguraMm:col.larguraMm>0?Number(col.larguraMm):null,
+        blocos:(Array.isArray(col.blocos)&&col.blocos.length?col.blocos:[{id:uid('b'),tipo:'livre',qtd:1,alturaMm:null}]).map(bl=>({
+          id:bl.id||uid('b'),
+          tipo:TIPOS.some(x=>x[0]===bl.tipo)?bl.tipo:'livre',
+          qtd:Math.max(1,Math.min(12,parseInt(bl.qtd,10)||1)),
+          alturaMm:bl.alturaMm>0?Number(bl.alturaMm):null
+        }))
+      }))
+    };
+  };
+
+  // Calcula dimensões proporcionais e detecta erros
+  function calcularLayout(){
+    const {L,A,P,E}=lerMeds();
+    const erros=[];
+    const nc=m.colunas.length;
+    const li=L-2*E;
+    const divTotal=(nc-1)*E;
+    const lUtil=li-divTotal;
+    const fixasW=m.colunas.filter(c=>c.larguraMm>0);
+    const somaFixasW=fixasW.reduce((s,c)=>s+c.larguraMm,0);
+    const autoWCount=nc-fixasW.length;
+    const autoW=autoWCount>0?(lUtil-somaFixasW)/autoWCount:0;
+    const colWidths=m.colunas.map(c=>c.larguraMm>0?c.larguraMm:Math.max(0,autoW));
+    if(li<=0||lUtil<=0)erros.push('Largura pequena demais para a quantidade de colunas e chapas.');
+    else if(autoWCount>0&&autoW<=50)erros.push('As larguras fixas deixam pouco ou nenhum espaço para as colunas automáticas.');
+    else if(autoWCount===0&&Math.abs(somaFixasW-lUtil)>2)erros.push(`Soma das larguras das colunas (${fmt(somaFixasW)} ${getUn()}) diferente do vão útil (${fmt(lUtil)} ${getUn()}).`);
+
+    const mtAtivo=Boolean(m.maleiroTopo&&m.maleiroTopo.ativo);
+    const mtH=mtAtivo?Math.max(0,Number(m.maleiroTopo.altura)||0):0;
+    const hCols=A-2*E-(mtAtivo?mtH+E:0);
+    if(hCols<=100)erros.push('Altura do maleiro do topo está grande demais para a altura do móvel.');
+
+    const colLayouts=m.colunas.map((col,ci)=>{
+      const nb=col.blocos.length;
+      const hUtil=Math.max(0,hCols-(nb-1)*E);
+      const fixasH=col.blocos.filter(b=>b.alturaMm>0);
+      const somaFixasH=fixasH.reduce((s,b)=>s+b.alturaMm,0);
+      const autoHCount=nb-fixasH.length;
+      const autoH=autoHCount>0?(hUtil-somaFixasH)/autoHCount:0;
+      if(autoHCount>0&&autoH<80)erros.push(`Coluna ${ci+1}: altura dos blocos excede o espaço disponível.`);
+      else if(autoHCount===0&&Math.abs(somaFixasH-hUtil)>2)erros.push(`Coluna ${ci+1}: soma das alturas (${fmt(somaFixasH)} ${getUn()}) diferente do vão útil (${fmt(hUtil)} ${getUn()}).`);
+      const heights=col.blocos.map(b=>b.alturaMm>0?b.alturaMm:Math.max(60,autoH));
+      return {w:colWidths[ci]||100,heights,hUtil};
+    });
+
+    return {L,A,P,E,li,mtAtivo,mtH,hCols:Math.max(100,hCols),colLayouts,erros};
+  }
+
+  function renderBloco2D(b,ci,bi,hMm){
+    const isSel=sel&&sel.ci===ci&&sel.bi===bi;
+    const isSwap=swapSrc&&swapSrc.ci===ci&&swapSrc.bi===bi;
+    const cls=`maq-bloco maq-t-${b.tipo}${isSel?' sel':''}${isSwap?' swap-src':''}`;
+    let inner='';
+    if(b.tipo==='gavetas'){
+      inner=Array.from({length:b.qtd},()=>'<div class="maq-gav-row"></div>').join('')+
+        `<span class="maq-tag">${b.qtd} gav.</span>`;
+    }else if(b.tipo==='prateleiras'){
+      const linhas=Array.from({length:b.qtd},(_,i)=>`<span class="maq-prat-line" style="top:${(i+1)/(b.qtd+1)*100}%"></span>`).join('');
+      inner=linhas+`<span class="maq-tag">${b.qtd} prat.</span><span class="maq-sub">${fmt(hMm)}</span>`;
+    }else{
+      inner=`<span class="maq-tag">${nomeTipo(b.tipo)}</span><span class="maq-sub">${fmt(hMm)}</span>`;
+    }
+    return `<div class="${cls}" data-ci="${ci}" data-bi="${bi}" draggable="true" style="flex-grow:${Math.max(60,hMm)};flex-basis:0" role="button" tabindex="0" aria-label="Coluna ${ci+1}, ${nomeTipo(b.tipo)}">${inner}</div>`;
+  }
+
+  function render2D(lay){
+    const maxW=310,maxH=360;
+    const escPx=Math.min(maxW/lay.L,maxH/lay.A);
+    const fW=Math.max(180,Math.round(lay.L*escPx));
+    const fH=Math.max(190,Math.round(lay.A*escPx));
+    const mtPct=lay.mtAtivo?Math.max(12,Math.min(45,(lay.mtH/lay.A)*100)):0;
+
+    const topoHtml=lay.mtAtivo?`<div class="maq-topo-faixa" style="height:${mtPct}%">`+
+      Array.from({length:m.maleiroTopo.qtd},(_,i)=>{
+        const wCell=(lay.li-(m.maleiroTopo.qtd-1)*lay.E)/m.maleiroTopo.qtd;
+        return `<div class="maq-topo-cell"><span>Maleiro ${i+1}</span><small>${fmt(wCell)}×${fmt(lay.mtH)}</small></div>`;
+      }).join('')+`</div>`:'';
+
+    const colsHtml=m.colunas.map((col,ci)=>{
+      const cl=lay.colLayouts[ci];
+      return `<div class="maq-col" style="flex-grow:${Math.max(80,cl.w)};flex-basis:0">${col.blocos.map((b,bi)=>renderBloco2D(b,ci,bi,cl.heights[bi])).join('')}</div>`;
+    }).join('');
+
+    const lblHtml=lay.colLayouts.map((cl,ci)=>`<span style="flex-grow:${Math.max(80,cl.w)};flex-basis:0">C${ci+1}: ${fmt(cl.w)}</span>`).join('');
+
+    return `<p class="maq-hint">${swapSrc?'Toque em outro bloco para <b>trocar de lugar</b> (ou toque no mesmo para cancelar).':'Toque em um bloco para editar, ou arraste para trocar de lugar.'}</p>`+
+      `<div class="maq-2d-outer"><div class="maq-frame" style="width:${fW}px;height:${fH}px">${topoHtml}<div class="maq-cols">${colsHtml}</div></div></div>`+
+      `<div class="maq-2d-outer" style="padding-top:0"><div class="maq-col-lbl" style="width:${fW}px">${lblHtml}</div></div>`;
+  }
+
+  function render3D(lay){
+    const maxW=210,maxH=230,maxD=92;
+    const sc=Math.min(maxW/lay.L,maxH/lay.A);
+    const W=Math.max(120,lay.L*sc),H=Math.max(130,lay.A*sc),D=Math.max(46,Math.min(maxD,lay.P*sc));
+    const Epx=Math.max(2,lay.E*sc);
+    const faces=[];
+    const addFace=(cls,w,h,tr,extra='')=>faces.push(`<div class="maq-3d-face ${cls}" style="width:${w}px;height:${h}px;transform:${tr};${extra}"></div>`);
+    // Caixa externa
+    addFace('m3d-back',W,H,`translate3d(0,0,${-D/2}px)`);
+    addFace('m3d-side',D,H,`translate3d(${-D/2}px,0,0) rotateY(90deg)`);
+    addFace('m3d-side',D,H,`translate3d(${W-D/2}px,0,0) rotateY(90deg)`);
+    addFace('m3d-top',W,D,`translate3d(0,${-D/2}px,0) rotateX(90deg)`);
+    addFace('m3d-top',W,D,`translate3d(0,${H-D/2}px,0) rotateX(90deg)`);
+
+    // Faixa de maleiro no topo (de fora a fora)
+    let yColsTop=Epx;
+    if(lay.mtAtivo){
+      const mtPx=Math.max(18,lay.mtH*sc);
+      const qtdM=m.maleiroTopo.qtd;
+      addFace('m3d-shelf',W-2*Epx,D-Epx,`translate3d(${Epx}px,${Epx+mtPx-D/2}px,${Epx/2}px) rotateX(90deg)`);
+      for(let i=1;i<qtdM;i++){
+        const dx=Epx+(W-2*Epx)*(i/qtdM);
+        addFace('m3d-div',D-Epx,mtPx,`translate3d(${dx-D/2}px,${Epx}px,${Epx/2}px) rotateY(90deg)`);
+      }
+      for(let i=0;i<qtdM;i++){
+        const cx=Epx+(W-2*Epx)*((i+0.5)/qtdM);
+        faces.push(`<span class="m3d-badge" style="left:${cx}px;top:${Epx+mtPx/2}px;transform:translate(-50%,-50%) translateZ(${D/2+1}px)">M${i+1}</span>`);
+      }
+      yColsTop=Epx+mtPx+Epx;
+    }
+
+    // Colunas
+    const totalColsW=lay.colLayouts.reduce((s,c)=>s+c.w,0)||1;
+    const wArea=W-2*Epx-(m.colunas.length-1)*Epx;
+    const hArea=Math.max(30,H-yColsTop-Epx);
+    let xCur=Epx;
+    m.colunas.forEach((col,ci)=>{
+      const cl=lay.colLayouts[ci];
+      const cw=wArea*(cl.w/totalColsW);
+      if(ci>0){
+        addFace('m3d-div',D-Epx,hArea,`translate3d(${xCur-Epx/2-D/2}px,${yColsTop}px,${Epx/2}px) rotateY(90deg)`);
+      }
+      const totalBH=cl.heights.reduce((s,h)=>s+h,0)||1;
+      const hBlocos=Math.max(20,hArea-(col.blocos.length-1)*Epx);
+      let yCur=yColsTop;
+      col.blocos.forEach((b,bi)=>{
+        const bh=hBlocos*(cl.heights[bi]/totalBH);
+        if(bi>0){
+          addFace('m3d-shelf',cw,D-Epx,`translate3d(${xCur}px,${yCur-Epx/2-D/2}px,${Epx/2}px) rotateX(90deg)`);
+        }
+        if(b.tipo==='cabideiro'){
+          const rodY=yCur+bh*0.16;
+          addFace('m3d-rod',cw-2,4,`translate3d(${xCur+1}px,${rodY}px,0)`);
+          faces.push(`<span class="m3d-badge" style="left:${xCur+cw/2}px;top:${yCur+bh*0.52}px;transform:translate(-50%,-50%) translateZ(${D/2+1}px)">Cab.</span>`);
+        }else if(b.tipo==='gavetas'){
+          const gh=bh/b.qtd;
+          for(let g=0;g<b.qtd;g++){
+            const gy=yCur+g*gh+1;
+            addFace('m3d-gav-front',cw-2,Math.max(5,gh-2),`translate3d(${xCur+1}px,${gy}px,${D/2-2}px)`);
+          }
+        }else if(b.tipo==='prateleiras'){
+          for(let p=1;p<=b.qtd;p++){
+            const py=yCur+bh*(p/(b.qtd+1));
+            addFace('m3d-shelf',cw,D-Epx,`translate3d(${xCur}px,${py-D/2}px,${Epx/2}px) rotateX(90deg)`);
+          }
+        }else if(b.tipo==='espelho'){
+          addFace('m3d-mirror',cw-4,bh-4,`translate3d(${xCur+2}px,${yCur+2}px,${D/2-3}px)`);
+          faces.push(`<span class="m3d-badge" style="left:${xCur+cw/2}px;top:${yCur+bh/2}px;transform:translate(-50%,-50%) translateZ(${D/2+2}px)">Espelho</span>`);
+        }else if(b.tipo==='maleiro'){
+          faces.push(`<span class="m3d-badge" style="left:${xCur+cw/2}px;top:${yCur+bh/2}px;transform:translate(-50%,-50%) translateZ(${D/2+1}px)">Maleiro</span>`);
+        }
+        yCur+=bh+Epx;
+      });
+      xCur+=cw+Epx;
+    });
+
+    return `<p class="maq-hint">Arraste com o dedo ou mouse para girar o móvel em 3D.</p>`+
+      `<div class="maq-3d-stage" id="maq-3d-stage"><div class="maq-3d-obj" id="maq-3d-obj" style="width:${W}px;height:${H}px;transform:rotateX(${rotX}deg) rotateY(${rotY}deg)">${faces.join('')}</div></div>`+
+      `<div class="maq-3d-btns">`+
+        `<button type="button" data-cam="frente">Frente</button>`+
+        `<button type="button" data-cam="angulo">Ângulo 3D</button>`+
+        `<button type="button" data-cam="lado">Outro lado</button>`+
+      `</div>`;
+  }
+
+  function renderEditor(){
+    if(!sel||!m.colunas[sel.ci]||!m.colunas[sel.ci].blocos[sel.bi])return '';
+    const {ci,bi}=sel;
+    const col=m.colunas[ci],b=col.blocos[bi];
+    const temQtd=b.tipo==='gavetas'||b.tipo==='prateleiras';
+    const altVal=b.alturaMm>0?fmt(b.alturaMm):'';
+    return `<div class="maq-editor">`+
+      `<div class="maq-editor-head"><b>Coluna ${ci+1} · ${nomeTipo(b.tipo)}</b><button type="button" class="mini" data-mq="desel" style="min-height:32px;padding:.2rem .55rem">Fechar</button></div>`+
+      `<div class="g">`+
+        `<label>Tipo<select id="mq-b-tipo">${TIPOS.map(([v,t])=>`<option value="${v}"${v===b.tipo?' selected':''}>${t}</option>`).join('')}</select></label>`+
+        (temQtd?`<label>${b.tipo==='gavetas'?'Qtd. de gavetas':'Qtd. de prateleiras'}<input id="mq-b-qtd" type="number" min="1" max="12" inputmode="numeric" value="${b.qtd}"></label>`:`<label>Altura (${getUn()}, vazio = auto)<input id="mq-b-alt" inputmode="decimal" placeholder="Auto" value="${esc(altVal)}"></label>`)+
+      `</div>`+
+      (temQtd?`<label style="margin-top:.4rem">Altura (${getUn()}, vazio = auto)<input id="mq-b-alt" inputmode="decimal" placeholder="Auto" value="${esc(altVal)}"></label>`:'')+
+      `<div class="maq-move-bar">`+
+        `<button type="button" data-mq="esq" ${ci===0?'disabled':''} aria-label="Mover para esquerda">←</button>`+
+        `<button type="button" data-mq="cima" ${bi===0?'disabled':''} aria-label="Mover para cima">↑</button>`+
+        `<button type="button" data-mq="baixo" ${bi===col.blocos.length-1?'disabled':''} aria-label="Mover para baixo">↓</button>`+
+        `<button type="button" data-mq="dir" ${ci===m.colunas.length-1?'disabled':''} aria-label="Mover para direita">→</button>`+
+      `</div>`+
+      `<div class="maq-act-bar">`+
+        `<button type="button" data-mq="swap" class="${swapSrc?'ativo-swap':''}">${swapSrc?'Cancelar troca':'⇄ Trocar'}</button>`+
+        `<button type="button" data-mq="addb">+ Bloco</button>`+
+        `<button type="button" data-mq="delb" class="btn-del" ${col.blocos.length<=1?'disabled':''}>Remover</button>`+
+      `</div>`+
+    `</div>`;
+  }
+
+  function renderEstrutura(){
+    const un=getUn();
+    const colsInputs=m.colunas.map((c,i)=>`<label>Col. ${i+1} (${un})<input data-colw="${i}" inputmode="decimal" placeholder="Auto" value="${c.larguraMm>0?esc(fmt(c.larguraMm)):''}"></label>`).join('');
+    return `<details class="dobra" id="mq-cfg-dobra"${cfgOpen?' open':''}>`+
+      `<summary>Colunas e maleiro do topo</summary>`+
+      `<div class="dobra-corpo">`+
+        `<label style="margin-bottom:.5rem">Quantidade de colunas (módulos)</label>`+
+        `<div class="maq-stepper">`+
+          `<button type="button" data-mq="col-menos" ${m.colunas.length<=1?'disabled':''}>−</button>`+
+          `<span>${m.colunas.length} ${m.colunas.length===1?'coluna':'colunas'}</span>`+
+          `<button type="button" data-mq="col-mais" ${m.colunas.length>=6?'disabled':''}>+</button>`+
+        `</div>`+
+        `<div class="maq-col-cfg">${colsInputs}</div>`+
+        `<label class="ok" style="margin:.85rem 0 .45rem"><input type="checkbox" id="mq-mt-ativo"${m.maleiroTopo.ativo?' checked':''}>Maleiro inteiro no topo (de fora a fora)</label>`+
+        (m.maleiroTopo.ativo?`<div class="g">`+
+          `<label>Altura do maleiro (${un})<input id="mq-mt-alt" inputmode="decimal" value="${esc(fmt(m.maleiroTopo.altura))}"></label>`+
+          `<label>Divisões do maleiro<input id="mq-mt-qtd" type="number" min="1" max="6" inputmode="numeric" value="${m.maleiroTopo.qtd}"></label>`+
+        `</div>`:'<p style="margin:.2rem 0 0"><small>Dica: para ter maleiro só em uma coluna, toque em um bloco e mude o tipo para “Maleiro”.</small></p>')+
+      `</div>`+
+    `</details>`;
+  }
+
+  function render(){
+    const lay=calcularLayout();
+    const un=getUn();
+    const errosHtml=lay.erros.map(e=>`<p class="maq-erro">⚠ ${esc(e)}</p>`).join('');
+    cont.innerHTML=
+      `<div class="maq-head">`+
+        `<span class="maq-meds">${fmt(lay.L)} × ${fmt(lay.A)} × ${fmt(lay.P)} ${un}</span>`+
+        `<div class="maq-modo">`+
+          `<button type="button" data-modo="2d" aria-pressed="${modo==='2d'}">2D Editar</button>`+
+          `<button type="button" data-modo="3d" aria-pressed="${modo==='3d'}">3D Girar</button>`+
+        `</div>`+
+      `</div>`+
+      `<div class="maq-wrap">${modo==='2d'?render2D(lay):render3D(lay)}${errosHtml}</div>`+
+      (modo==='2d'?renderEditor():'')+
+      renderEstrutura()+
+      `<p><small>Esquema aproximado para organizar os módulos (salvo no projeto). Use as abas <b>Gaveta</b>, <b>Caixa</b> e <b>Portas</b> para calcular as peças de corte.</small></p>`;
+
+    const dob=$('mq-cfg-dobra');
+    if(dob)dob.addEventListener('toggle',()=>{cfgOpen=dob.open});
+    if(modo==='3d')ligarGiro3D();
+  }
+
+  function ligarGiro3D(){
+    const stage=$('maq-3d-stage'),obj=$('maq-3d-obj');
+    if(!stage||!obj)return;
+    let ativo=false,lx=0,ly=0;
+    stage.addEventListener('pointerdown',e=>{
+      ativo=true;lx=e.clientX;ly=e.clientY;
+      obj.classList.remove('smooth');
+      stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove',e=>{
+      if(!ativo)return;
+      const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+      rotY=Math.max(-68,Math.min(68,rotY+dx*0.55));
+      rotX=Math.max(-35,Math.min(35,rotX-dy*0.45));
+      obj.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    });
+    const solta=()=>{ativo=false};
+    stage.addEventListener('pointerup',solta);
+    stage.addEventListener('pointercancel',solta);
+  }
+
+  function trocarBlocos(a,b){
+    const colA=m.colunas[a.ci],colB=m.colunas[b.ci];
+    const movA=colA.blocos[a.bi],movB=colB.blocos[b.bi];
+    colA.blocos[a.bi]=movB;
+    colB.blocos[b.bi]=movA;
+    if(a.ci!==b.ci){
+      const {A,E}=lerMeds();
+      const hCols=A-2*E-(m.maleiroTopo&&m.maleiroTopo.ativo?(Number(m.maleiroTopo.altura)||0)+E:0);
+      [colA,colB].forEach(col=>{
+        if(col.blocos.length===1&&col.blocos[0].alturaMm>0&&col.blocos[0].alturaMm<hCols-100){
+          col.blocos.unshift({id:uid('b'),tipo:'livre',qtd:1,alturaMm:null});
+        }
+      });
+    }
+    return {ci:b.ci,bi:colB.blocos.indexOf(movA)};
+  }
+
+  cont.addEventListener('click',e=>{
+    const camBtn=e.target.closest('[data-cam]');
+    if(camBtn){
+      const obj=$('maq-3d-obj');
+      const v=camBtn.dataset.cam;
+      if(v==='frente'){rotX=0;rotY=0}
+      else if(v==='angulo'){rotX=-10;rotY=-24}
+      else{rotX=-10;rotY=24}
+      if(obj){obj.classList.add('smooth');obj.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`}
+      return;
+    }
+    const modoBtn=e.target.closest('[data-modo]');
+    if(modoBtn){modo=modoBtn.dataset.modo;swapSrc=null;render();return}
+
+    const blEl=e.target.closest('.maq-bloco');
+    if(blEl){
+      const ci=+blEl.dataset.ci,bi=+blEl.dataset.bi;
+      if(swapSrc){
+        if(swapSrc.ci!==ci||swapSrc.bi!==bi){sel=trocarBlocos(swapSrc,{ci,bi});notificaSalva()}
+        swapSrc=null;
+      }else{
+        sel=(sel&&sel.ci===ci&&sel.bi===bi)?null:{ci,bi};
+      }
+      render();return;
+    }
+
+    const actBtn=e.target.closest('[data-mq]');
+    if(!actBtn)return;
+    const act=actBtn.dataset.mq;
+    if(act==='desel'){sel=null;swapSrc=null;render();return}
+    if(act==='col-mais'&&m.colunas.length<6){
+      m.colunas.push({id:uid('c'),larguraMm:null,blocos:[{id:uid('b'),tipo:'livre',qtd:1,alturaMm:null}]});
+      notificaSalva();render();return;
+    }
+    if(act==='col-menos'&&m.colunas.length>1){
+      m.colunas.pop();
+      if(sel&&sel.ci>=m.colunas.length)sel=null;
+      swapSrc=null;notificaSalva();render();return;
+    }
+    if(!sel)return;
+    const {ci,bi}=sel,col=m.colunas[ci];
+    if(act==='swap'){swapSrc=swapSrc?null:{ci,bi};render();return}
+    if(act==='cima'&&bi>0){[col.blocos[bi-1],col.blocos[bi]]=[col.blocos[bi],col.blocos[bi-1]];sel.bi=bi-1;notificaSalva();render()}
+    else if(act==='baixo'&&bi<col.blocos.length-1){[col.blocos[bi+1],col.blocos[bi]]=[col.blocos[bi],col.blocos[bi+1]];sel.bi=bi+1;notificaSalva();render()}
+    else if(act==='esq'&&ci>0){const [bl]=col.blocos.splice(bi,1);if(!col.blocos.length)col.blocos.push({id:uid('b'),tipo:'livre',qtd:1,alturaMm:null});m.colunas[ci-1].blocos.push(bl);sel={ci:ci-1,bi:m.colunas[ci-1].blocos.length-1};notificaSalva();render()}
+    else if(act==='dir'&&ci<m.colunas.length-1){const [bl]=col.blocos.splice(bi,1);if(!col.blocos.length)col.blocos.push({id:uid('b'),tipo:'livre',qtd:1,alturaMm:null});m.colunas[ci+1].blocos.push(bl);sel={ci:ci+1,bi:m.colunas[ci+1].blocos.length-1};notificaSalva();render()}
+    else if(act==='addb'){col.blocos.push({id:uid('b'),tipo:'prateleiras',qtd:2,alturaMm:null});sel={ci,bi:col.blocos.length-1};notificaSalva();render()}
+    else if(act==='delb'&&col.blocos.length>1){col.blocos.splice(bi,1);sel={ci,bi:Math.max(0,bi-1)};notificaSalva();render()}
+  });
+
+  // Arrastar e soltar (desktop / suporte drag)
+  cont.addEventListener('dragstart',e=>{
+    const el=e.target.closest('.maq-bloco');if(!el)return;
+    dragSrc={ci:+el.dataset.ci,bi:+el.dataset.bi};
+    if(e.dataTransfer)e.dataTransfer.effectAllowed='move';
+  });
+  cont.addEventListener('dragover',e=>{
+    const el=e.target.closest('.maq-bloco');if(!el||!dragSrc)return;
+    e.preventDefault();
+    cont.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));
+    el.classList.add('drag-over');
+  });
+  cont.addEventListener('dragleave',e=>{
+    const el=e.target.closest('.maq-bloco');if(el)el.classList.remove('drag-over');
+  });
+  cont.addEventListener('drop',e=>{
+    const el=e.target.closest('.maq-bloco');
+    cont.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));
+    if(!el||!dragSrc){dragSrc=null;return}
+    e.preventDefault();
+    const dst={ci:+el.dataset.ci,bi:+el.dataset.bi};
+    if(dragSrc.ci!==dst.ci||dragSrc.bi!==dst.bi){
+      sel=trocarBlocos(dragSrc,dst);notificaSalva();render();
+    }
+    dragSrc=null;
+  });
+  cont.addEventListener('dragend',()=>{dragSrc=null;cont.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'))});
+
+  cont.addEventListener('change',e=>{
+    const t=e.target,k=getK();
+    if(t.id==='mq-b-tipo'&&sel){
+      const b=m.colunas[sel.ci].blocos[sel.bi];b.tipo=t.value;
+      if(b.tipo==='gavetas'&&b.qtd<2)b.qtd=4;
+      if(b.tipo==='prateleiras'&&b.qtd<1)b.qtd=3;
+      notificaSalva();render();
+    }else if(t.id==='mq-b-qtd'&&sel){
+      const v=Math.max(1,Math.min(12,parseInt(t.value,10)||1));
+      m.colunas[sel.ci].blocos[sel.bi].qtd=v;notificaSalva();render();
+    }else if(t.id==='mq-b-alt'&&sel){
+      const v=t.value.trim()?arred(num(t.value)*k):null;
+      m.colunas[sel.ci].blocos[sel.bi].alturaMm=(v&&isFinite(v)&&v>0)?v:null;
+      notificaSalva();render();
+    }else if(t.dataset.colw!=null){
+      const i=+t.dataset.colw,v=t.value.trim()?arred(num(t.value)*k):null;
+      m.colunas[i].larguraMm=(v&&isFinite(v)&&v>0)?v:null;
+      notificaSalva();render();
+    }else if(t.id==='mq-mt-ativo'){
+      m.maleiroTopo.ativo=t.checked;notificaSalva();render();
+    }else if(t.id==='mq-mt-alt'){
+      const v=arred(num(t.value)*k);
+      if(isFinite(v)&&v>=100)m.maleiroTopo.altura=v;
+      notificaSalva();render();
+    }else if(t.id==='mq-mt-qtd'){
+      m.maleiroTopo.qtd=Math.max(1,Math.min(6,parseInt(t.value,10)||1));
+      notificaSalva();render();
+    }
+  });
+
+  window.MQ={
+    get:()=>clone(m),
+    set:d=>{m=normaliza(d);sel=null;swapSrc=null;modo='2d';render()},
+    render
+  };
+  render();
 })();
 </script>
 <script>
@@ -1293,7 +2217,7 @@ function plano(pecas,C,L,k,gira){
   $('dent').addEventListener('input',()=>{const p=b.lista.find(p=>p.id===b.atual);if(p){p.entrega=$('dent').value;salva()}});
   try{const s=JSON.parse(localStorage.getItem('projetos'));if(s&&s.lista)b=s}catch(e){}
   const salva=()=>{try{localStorage.setItem('projetos',JSON.stringify(b))}catch(e){}};
-  const ler=()=>({...copia(PJ.get()),...copia(OR.get()),m:ids.map(i=>arred(num($(i).value)*k()))});
+  const ler=()=>({...copia(PJ.get()),...copia(OR.get()),m:ids.map(i=>arred(num($(i).value)*k())),maquete:window.MQ?copia(window.MQ.get()):null});
   const guarda=()=>{const p=b.lista.find(p=>p.id===b.atual);if(p){p.d=ler();salva()}};
   const novoId=()=>Date.now()+''+Math.floor(Math.random()*1000);
   const antigo=ler();
@@ -1333,7 +2257,7 @@ function plano(pecas,C,L,k,gira){
   function abrir(p){
     b.atual=p.id;salva();$('dent').value=p.entrega||'';
     ids.forEach((i,n)=>$(i).value=String(arred(p.d.m[n]/k())).replace('.',','));
-    PJ.set(copia(p.d));OR.set(copia(p.d));
+    PJ.set(copia(p.d));OR.set(copia(p.d));if(window.MQ)window.MQ.set(p.d.maquete?copia(p.d.maquete):null);
     ['f','xf','pf'].forEach(i=>$(i).dispatchEvent(new Event('input')));
     ini.hidden=true;ed.hidden=false;ed.classList.remove('anim-fade');void ed.offsetWidth;ed.classList.add('anim-fade');
     titulo.textContent='Projeto';$('et1').click();
@@ -1372,7 +2296,7 @@ function plano(pecas,C,L,k,gira){
     alvo.addEventListener('touchstart',e=>{
       if(e.touches.length!==1){ignorar=true;return}
       const el=e.target;
-      ignorar=Boolean(el.closest&&el.closest('input,select,textarea,svg,.chapa-card,.tps'));
+      ignorar=Boolean(el.closest&&el.closest('input,select,textarea,svg,.chapa-card,.tps,.maq-wrap'));
       sx=e.touches[0].clientX;sy=e.touches[0].clientY;
     },{passive:true});
     alvo.addEventListener('touchend',e=>{

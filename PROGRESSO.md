@@ -37,17 +37,19 @@
 - Transições suaves de deslize lateral entre filtros da tela inicial (`Em andamento`/`Concluídos`/`Cancelados`), abas de montagem (`Gaveta`/`Caixa`/`Portas`) e as 4 etapas, além de suporte a gesto de swipe horizontal no celular.
 - Controle de pagamento (`p.pago`) para projetos **Concluídos**: selo vermelho **`⚠ Não pago`**, aviso `X p/ pagar` no cartão *Concluídos*, banner de alerta no topo da aba, ordenação dos não pagos primeiro e botão rápido **`Marcar pago`** / **`Marcar não pago`** (quando pago, vira selo verde **`✓ Pago`**).
 
-## Decisões de marcenaria confirmadas
+## Decisões de marcenaria e produto confirmadas
 - **Direção do veio:** o marceneiro escolhe a direção do veio **por peça** (vertical, horizontal ou sem veio), em vez de o app fixar sozinho. *(Pendente na lógica: hoje `Portas` e `Fundo` salvam `largura × altura`, fazendo peças altas parecerem não caber em chapas `2750 × 1850` com veio marcado.)*
+- **Maquete (Opção A aprovada):** editor **2D frontal interativo** para montar colunas/compartimentos (`Cabideiro`, `Gavetas`, `Prateleiras`, `Maleiro`, `Espelho`, `Vão livre`) e **reorganizar** trocando blocos de lugar (arrastar e/ou tocar + setas `← → ↑ ↓`, pensado para celular), mais botão **“Ver em 3D”** em CSS 3D leve e giratório com o dedo/mouse (100% offline, sem Three.js por enquanto). Os dados ficam salvos em cada projeto (`p.maquete`) para depois gerar automaticamente lista de peças e plano de corte.
+- **Maleiros adaptáveis:** o marceneiro pode configurar maleiro tanto como **faixa inteira de fora a fora** (acima das colunas) quanto **em apenas uma coluna específica**.
 - **Cálculos internos:** sempre em milímetros (`mm`).
 - **Regra de segurança:** se faltar alguma regra de marcenaria, perguntar antes de implementar.
 
 ## Pendências e próximos passos
-1. **Exportar e importar cópia dos projetos** (backup em arquivo JSON).
-2. **Direção do veio por peça** (horizontal / vertical / sem veio) + separar plano de corte por **material/cor** e mostrar **ordem dos cortes**.
-3. **Testar no celular físico** (teclado numérico, seletor de data, download/compartilhamento de PDF).
-4. **Validar regras com o marceneiro** usando um móvel real (incluindo escolha de cobertura da dobradiça: total, metade ou embutida).
-5. **Maquete 2D com compartimentos** (cabideiro, maleiro, espelho, gavetas, prateleiras) atualizando peças automaticamente ao mudar medidas.
+1. **Maquete 2D interativa + prévia CSS 3D giratória (Opção A)** com compartimentos reorganizáveis e maleiro adaptável (faixa inteira ou por coluna), salva em `p.maquete`.
+2. **Exportar e importar cópia dos projetos** (backup em arquivo JSON).
+3. **Direção do veio por peça** (horizontal / vertical / sem veio) + separar plano de corte por **material/cor** e mostrar **ordem dos cortes**.
+4. **Testar no celular físico** (teclado numérico, seletor de data, swipe lateral, download/compartilhamento de PDF).
+5. **Validar regras com o marceneiro** usando um móvel real (incluindo escolha de cobertura da dobradiça: total, metade ou embutida).
 6. **Catálogo pronto** de peças, módulos e ferragens.
-7. **Organizar dados da marcenaria e ajustes padrão** numa tela separada de Configurações e prévia visual da logo salva.
-8. **Futuro (não fazer agora):** PWA sem internet, React + TypeScript + Vite, IndexedDB (Dexie), Vitest, login e backup pago na nuvem (Supabase).
+7. **Organizar dados da marcenaria e ajustes padrão** numa tela separada de Configurações + prévia visual da logo salva.
+8. **Futuro (não fazer agora):** 3D avançado (Three.js), PWA sem internet, React + TypeScript + Vite, IndexedDB (Dexie), Vitest, login e backup pago na nuvem (Supabase).

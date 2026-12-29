@@ -31,6 +31,12 @@
 - CSS profissional com tema claro e escuro, tipografia limpa, cartões bem espaçados, botões grandes (≥ 44px), barra inferior fixa para as 4 etapas e redução de poluição visual usando blocos recolhíveis (`<details>`) para campos secundários.
 - Revalidado em navegador real (390×844, temas claro e escuro) sem erros de console e sem estouro horizontal.
 
+### Ajustes de usabilidade e pagamento nos concluídos ✅
+- Botão de Configurações virou um ícone redondo de engrenagem (SVG, `42×42`, sem texto) alinhado à direita na mesma linha da data/hora.
+- Painel de Configurações abre/fecha com animação suave e tem botão **Salvar**, que aplica tema e nome no topo e fecha o painel automaticamente.
+- Transições suaves de deslize lateral entre filtros da tela inicial (`Em andamento`/`Concluídos`/`Cancelados`), abas de montagem (`Gaveta`/`Caixa`/`Portas`) e as 4 etapas, além de suporte a gesto de swipe horizontal no celular.
+- Controle de pagamento (`p.pago`) para projetos **Concluídos**: selo vermelho **`⚠ Não pago`**, aviso `X p/ pagar` no cartão *Concluídos*, banner de alerta no topo da aba, ordenação dos não pagos primeiro e botão rápido **`Marcar pago`** / **`Marcar não pago`** (quando pago, vira selo verde **`✓ Pago`**).
+
 ## Decisões de marcenaria confirmadas
 - **Direção do veio:** o marceneiro escolhe a direção do veio **por peça** (vertical, horizontal ou sem veio), em vez de o app fixar sozinho. *(Pendente na lógica: hoje `Portas` e `Fundo` salvam `largura × altura`, fazendo peças altas parecerem não caber em chapas `2750 × 1850` com veio marcado.)*
 - **Cálculos internos:** sempre em milímetros (`mm`).

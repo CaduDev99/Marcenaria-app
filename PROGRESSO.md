@@ -42,7 +42,7 @@
 - **Editor 2D frontal proporcional:** colunas configuráveis (`1` a `6`, largura `Auto` ou fixa) e blocos de `Cabideiro`, `Gavetas` (com quantidade), `Prateleiras` (com quantidade), `Maleiro`, `Espelho` e `Vão livre` (altura `Auto` ou fixa).
 - **Maleiros adaptáveis:** opção de **maleiro inteiro no topo** (faixa de fora a fora com altura e divisões editáveis) e/ou tipo **Maleiro** dentro de uma coluna específica.
 - **Reorganização:** tocar para editar, mover com setas (`← ↑ ↓ →`), **`⇄ Trocar`** (2 toques, ideal para celular) e arrastar/soltar no desktop; ao trocar um bloco de altura fixa para uma coluna que ficaria vazia acima, completa automaticamente com `Vão livre`.
-- **Prévia “3D Girar” (CSS 3D leve, 100% offline):** girar arrastando com o dedo ou mouse + botões rápidos `Frente`, `Ângulo 3D` e `Outro lado`.
+- **Prévia “3D Girar” (CSS 3D leve, 100% offline):** giro **360° livre** na horizontal (±75° na vertical) com traseira fechada (`Fundo`), `backface-visibility: hidden` nas etiquetas frontais, **zoom** de `60%` a `240%` (botões `−` / `100%` / `+`, roda do mouse e pinça com 2 dedos no celular) e botões rápidos `Frente`, `Ângulo` e `Costas`.
 - **Persistência:** estrutura salva em `p.d.maquete` dentro de cada projeto no `localStorage`, pronta para futura geração automática de peças e plano de corte.
 - Testado em navegador real (390×844, tema escuro): 0 erros de console, 0 estouro horizontal, reorganização, maleiros adaptáveis, giro 3D e persistência após recarregar validados.
 

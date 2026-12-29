@@ -1075,6 +1075,20 @@ svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:70
 .m3d-back{
   background:repeating-linear-gradient(90deg,#c8ab87 0 26px,#c0a27d 26px 28px);
   border:1px solid #6b5239;
+  backface-visibility:hidden;
+}
+.m3d-back-ext{
+  background:repeating-linear-gradient(180deg,#b89c78 0 28px,#ae926e 28px 30px);
+  border:1.5px solid #59412b;
+  backface-visibility:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(45,32,20,.65);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
 }
 .m3d-side{
   background:linear-gradient(90deg,#a6845e 0%,#8c6c4a 100%);
@@ -1120,24 +1134,60 @@ svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:70
   font-weight:800;
   padding:1px 4px;
   border-radius:3px;
-  background:rgba(255,255,255,.82);
+  background:rgba(255,255,255,.86);
   color:#1f2a2e;
   transform:translate(-50%,-50%);
   pointer-events:none;
   white-space:nowrap;
+  backface-visibility:hidden;
+}
+.maq-3d-ctrl{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:.45rem;
+  margin-top:.55rem;
+  align-items:center;
 }
 .maq-3d-btns{
   display:flex;
-  gap:.4rem;
-  margin-top:.55rem;
+  gap:.35rem;
 }
 .maq-3d-btns button{
-  min-height:36px;
+  min-height:38px;
   padding:.3rem .4rem;
-  font-size:.8rem;
+  font-size:.78rem;
   background:var(--surface);
   color:var(--ink);
   border:1px solid var(--line);
+}
+.maq-3d-zoom{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:2px;
+}
+.maq-3d-zoom button{
+  min-height:34px;
+  min-width:34px;
+  width:auto;
+  padding:0 .45rem;
+  font-size:.9rem;
+  font-weight:800;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none;
+}
+.maq-3d-zoom button:hover{background:var(--line)}
+.maq-3d-zoom button[data-z="reset"]{
+  min-width:48px;
+  font-size:.74rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--soft);
 }
 </style>
 </head>
@@ -1764,8 +1814,17 @@ function plano(pecas,C,L,k,gira){
   let sel=null;       // {ci, bi}
   let swapSrc=null;   // {ci, bi}
   let dragSrc=null;   // {ci, bi}
-  let rotX=-10,rotY=-24;
+  let rotX=-10,rotY=-24,zoom=1;
   let cfgOpen=false;
+  const clampZoom=v=>Math.max(0.6,Math.min(2.4,Math.round(v*100)/100));
+  const aplica3D=(smooth=false)=>{
+    const obj=$('maq-3d-obj'),zl=$('maq-zoom-lbl');
+    if(obj){
+      obj.classList.toggle('smooth',smooth);
+      obj.style.transform=`scale(${zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }
+    if(zl)zl.textContent=Math.round(zoom*100)+'%';
+  };
 
   const getUn=()=>$('gu')?$('gu').value:'mm';
   const getK=()=>getUn()==='cm'?10:1;
@@ -1888,8 +1947,9 @@ function plano(pecas,C,L,k,gira){
     const Epx=Math.max(2,lay.E*sc);
     const faces=[];
     const addFace=(cls,w,h,tr,extra='')=>faces.push(`<div class="maq-3d-face ${cls}" style="width:${w}px;height:${h}px;transform:${tr};${extra}"></div>`);
-    // Caixa externa
+    // Caixa externa (com traseira fechada para giro 360°)
     addFace('m3d-back',W,H,`translate3d(0,0,${-D/2}px)`);
+    faces.push(`<div class="maq-3d-face m3d-back-ext" style="width:${W}px;height:${H}px;transform:translate3d(0,0,${-D/2-0.5}px) rotateY(180deg)">Fundo</div>`);
     addFace('m3d-side',D,H,`translate3d(${-D/2}px,0,0) rotateY(90deg)`);
     addFace('m3d-side',D,H,`translate3d(${W-D/2}px,0,0) rotateY(90deg)`);
     addFace('m3d-top',W,D,`translate3d(0,${-D/2}px,0) rotateX(90deg)`);
@@ -1957,12 +2017,19 @@ function plano(pecas,C,L,k,gira){
       xCur+=cw+Epx;
     });
 
-    return `<p class="maq-hint">Arraste com o dedo ou mouse para girar o móvel em 3D.</p>`+
-      `<div class="maq-3d-stage" id="maq-3d-stage"><div class="maq-3d-obj" id="maq-3d-obj" style="width:${W}px;height:${H}px;transform:rotateX(${rotX}deg) rotateY(${rotY}deg)">${faces.join('')}</div></div>`+
-      `<div class="maq-3d-btns">`+
-        `<button type="button" data-cam="frente">Frente</button>`+
-        `<button type="button" data-cam="angulo">Ângulo 3D</button>`+
-        `<button type="button" data-cam="lado">Outro lado</button>`+
+    return `<p class="maq-hint">Arraste para girar 360° · pinça, roda do mouse ou botões para zoom.</p>`+
+      `<div class="maq-3d-stage" id="maq-3d-stage"><div class="maq-3d-obj" id="maq-3d-obj" style="width:${W}px;height:${H}px;transform:scale(${zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg)">${faces.join('')}</div></div>`+
+      `<div class="maq-3d-ctrl">`+
+        `<div class="maq-3d-btns">`+
+          `<button type="button" data-cam="frente">Frente</button>`+
+          `<button type="button" data-cam="angulo">Ângulo</button>`+
+          `<button type="button" data-cam="costas">Costas</button>`+
+        `</div>`+
+        `<div class="maq-3d-zoom">`+
+          `<button type="button" data-z="menos" aria-label="Diminuir zoom">−</button>`+
+          `<button type="button" data-z="reset" id="maq-zoom-lbl" aria-label="Resetar zoom">${Math.round(zoom*100)}%</button>`+
+          `<button type="button" data-z="mais" aria-label="Aumentar zoom">+</button>`+
+        `</div>`+
       `</div>`;
   }
 
@@ -2040,22 +2107,38 @@ function plano(pecas,C,L,k,gira){
   function ligarGiro3D(){
     const stage=$('maq-3d-stage'),obj=$('maq-3d-obj');
     if(!stage||!obj)return;
-    let ativo=false,lx=0,ly=0;
+    const pts=new Map();
+    let distIni=0,zoomIni=zoom;
+    const dist2=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
     stage.addEventListener('pointerdown',e=>{
-      ativo=true;lx=e.clientX;ly=e.clientY;
+      pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
       obj.classList.remove('smooth');
       stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);
+      if(pts.size===2){distIni=dist2();zoomIni=zoom}
     });
     stage.addEventListener('pointermove',e=>{
-      if(!ativo)return;
-      const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
-      rotY=Math.max(-68,Math.min(68,rotY+dx*0.55));
-      rotX=Math.max(-35,Math.min(35,rotX-dy*0.45));
-      obj.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      const ant=pts.get(e.pointerId);if(!ant)return;
+      const dx=e.clientX-ant.x,dy=e.clientY-ant.y;
+      pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===1){
+        // Giro 360° livre na horizontal e ±75° na vertical
+        rotY+=dx*0.6;
+        rotX=Math.max(-75,Math.min(75,rotX-dy*0.45));
+        aplica3D(false);
+      }else if(pts.size===2&&distIni>10){
+        zoom=clampZoom(zoomIni*(dist2()/distIni));
+        aplica3D(false);
+      }
     });
-    const solta=()=>{ativo=false};
+    const solta=e=>{pts.delete(e.pointerId);if(pts.size<2)distIni=0};
     stage.addEventListener('pointerup',solta);
     stage.addEventListener('pointercancel',solta);
+    // Zoom com roda do mouse
+    stage.addEventListener('wheel',e=>{
+      e.preventDefault();
+      zoom=clampZoom(zoom+(e.deltaY<0?0.15:-0.15));
+      aplica3D(false);
+    },{passive:false});
   }
 
   function trocarBlocos(a,b){
@@ -2076,14 +2159,22 @@ function plano(pecas,C,L,k,gira){
   }
 
   cont.addEventListener('click',e=>{
+    const zBtn=e.target.closest('[data-z]');
+    if(zBtn){
+      const z=zBtn.dataset.z;
+      if(z==='mais')zoom=clampZoom(zoom+0.25);
+      else if(z==='menos')zoom=clampZoom(zoom-0.25);
+      else zoom=1;
+      aplica3D(true);
+      return;
+    }
     const camBtn=e.target.closest('[data-cam]');
     if(camBtn){
-      const obj=$('maq-3d-obj');
       const v=camBtn.dataset.cam;
       if(v==='frente'){rotX=0;rotY=0}
       else if(v==='angulo'){rotX=-10;rotY=-24}
-      else{rotX=-10;rotY=24}
-      if(obj){obj.classList.add('smooth');obj.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`}
+      else if(v==='costas'){rotX=-8;rotY=180}
+      aplica3D(true);
       return;
     }
     const modoBtn=e.target.closest('[data-modo]');

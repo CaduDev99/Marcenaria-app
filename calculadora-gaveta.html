@@ -6,31 +6,434 @@
 <title>Calculadora de gaveta</title>
 <meta name="claude:search" content="Calculadora de peças de gaveta para marcenaria, com corrediça telescópica. A pessoa informa o vão, a chapa e a folga, confirma as medidas e vê a lista de corte e a ordem de montagem.">
 <style>
-:root{--bg:#eef0ec;--card:#fff;--ink:#1f2a2e;--soft:#5b676b;--line:#c5ccc6;--tape:#f2c230;--bad:#a8321f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#172023;--card:#202b2f;--ink:#eef0ec;--soft:#a6b1b3;--line:#3b494e;--bad:#ff9a86;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#172023;--card:#202b2f;--ink:#eef0ec;--soft:#a6b1b3;--line:#3b494e;--bad:#ff9a86;color-scheme:dark}
+/* ===== Tema e Variáveis ===== */
+:root{
+  --bg:#f3f4f1;
+  --card:#ffffff;
+  --surface:#eaece7;
+  --ink:#1a2326;
+  --soft:#5a686e;
+  --line:#d5dbd6;
+  --tape:#f2bd1d;
+  --tape-hover:#e0ab0d;
+  --tape-ink:#1a2326;
+  --accent-soft:#fdf5d8;
+  --bad:#b92d1b;
+  --ok:#1b7f37;
+  --shadow:0 1px 3px rgba(17,24,28,.06),0 1px 1px rgba(17,24,28,.03);
+  --shadow-lg:0 8px 24px rgba(17,24,28,.1);
+  --radius:12px;
+  --radius-sm:9px;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111618;
+    --card:#192124;
+    --surface:#222c30;
+    --ink:#f0f3f1;
+    --soft:#9aa8ad;
+    --line:#2e3a40;
+    --tape:#f2bd1d;
+    --tape-hover:#f7ca3e;
+    --tape-ink:#111618;
+    --accent-soft:#2b2616;
+    --bad:#ff9480;
+    --ok:#4ade80;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --shadow-lg:0 10px 28px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111618;
+  --card:#192124;
+  --surface:#222c30;
+  --ink:#f0f3f1;
+  --soft:#9aa8ad;
+  --line:#2e3a40;
+  --tape:#f2bd1d;
+  --tape-hover:#f7ca3e;
+  --tape-ink:#111618;
+  --accent-soft:#2b2616;
+  --bad:#ff9480;
+  --ok:#4ade80;
+  --shadow:0 1px 3px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 28px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+
+/* ===== Base ===== */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:34rem;margin:auto;padding:1rem}
-h1{font-size:1.9rem;line-height:1.1;margin:.5rem 0;padding-bottom:.6rem;border-bottom:14px solid;border-image:repeating-linear-gradient(90deg,var(--tape) 0 9px,var(--ink) 9px 10px) 0 0 14 0}
-h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.9rem;color:var(--soft)}
-input,select{font:600 1.15rem system-ui,sans-serif;width:100%;padding:.55rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.ok{flex-direction:row;justify-content:flex-start;align-items:center;gap:.6rem;margin:1.25rem 0;color:var(--ink);font-size:1rem}
-.ok input{width:1.5rem;height:1.5rem;flex:none}
-button{font:700 1.05rem system-ui,sans-serif;width:100%;padding:.9rem;border:0;border-radius:6px;background:var(--tape);color:#1f2a2e;cursor:pointer}
-.p{display:flex;justify-content:space-between;gap:1rem;background:var(--card);padding:.7rem .8rem;border-bottom:1px solid var(--line)}
-.p b{font-size:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.p small{display:block;color:var(--soft)}
-#erro{color:var(--bad);font-weight:600}
-li{margin-bottom:.35rem}
-button.mini{width:auto;font-size:.85rem;padding:.3rem .6rem;margin-left:.4rem}
-#bg,#bc,#bp,#bj{font-size:.9rem;padding:.7rem .2rem}
-.tps{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-button.tc{padding:.4rem .2rem;font-size:.9rem}
-.cena{display:block;height:130px;perspective:420px;position:relative}
-.arm{position:absolute;left:50%;top:28px;width:64px;height:86px;margin-left:-32px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-24deg)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+main{
+  max-width:36rem;
+  margin:0 auto;
+  padding:1rem 1rem calc(5.5rem + env(safe-area-inset-bottom,0px));
+}
+h1{
+  font-size:1.55rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1.15;
+  margin:0 0 1rem;
+  padding-bottom:.65rem;
+  border-bottom:3px solid var(--tape);
+}
+h2{
+  font-size:.98rem;
+  font-weight:700;
+  letter-spacing:-.01em;
+  color:var(--ink);
+  margin:1.35rem 0 .55rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+}
+p{margin:.5rem 0;color:var(--soft);font-size:.93rem}
+p b{color:var(--ink)}
+ol{padding-left:1.25rem;margin:.5rem 0}
+li{margin-bottom:.4rem;font-size:.93rem}
+small{color:var(--soft);font-size:.82rem}
+
+/* ===== Grid e Campos ===== */
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem}
+.g>*,.etapas>*,label,input,select,button{min-width:0}
+label{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:.28rem;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--soft);
+  margin-top:.2rem;
+}
+input,select{
+  font:600 1.05rem system-ui,-apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;
+  width:100%;
+  min-height:46px;
+  padding:.55rem .7rem;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--card);
+  color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--tape);
+  box-shadow:0 0 0 3px rgba(242,189,29,.28);
+}
+input[type="file"]{
+  font-size:.86rem;
+  padding:.45rem .55rem;
+  background:var(--surface);
+  border-style:dashed;
+}
+
+/* ===== Caixa de Conferência (Segurança) ===== */
+.ok{
+  flex-direction:row;
+  justify-content:flex-start;
+  align-items:center;
+  gap:.7rem;
+  margin:1rem 0;
+  padding:.75rem .9rem;
+  color:var(--ink);
+  font-size:.95rem;
+  font-weight:600;
+  background:var(--accent-soft);
+  border:1px solid rgba(242,189,29,.55);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+}
+.ok input{
+  width:1.35rem;
+  height:1.35rem;
+  min-height:0;
+  flex:none;
+  accent-color:var(--tape);
+  cursor:pointer;
+}
+
+/* ===== Blocos Recolhíveis (Progressive Disclosure) ===== */
+details.dobra{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  margin:.9rem 0;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+details.dobra>summary{
+  list-style:none;
+  cursor:pointer;
+  padding:.82rem .95rem;
+  font-size:.92rem;
+  font-weight:700;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  user-select:none;
+  background:var(--card);
+  transition:background .15s;
+}
+details.dobra>summary::-webkit-details-marker{display:none}
+details.dobra>summary:hover{background:var(--surface)}
+details.dobra>summary::after{
+  content:"▾";
+  font-size:.9rem;
+  color:var(--soft);
+  transition:transform .2s;
+  flex:none;
+}
+details.dobra[open]>summary::after{transform:rotate(180deg)}
+details.dobra[open]>summary{border-bottom:1px solid var(--line)}
+details.dobra>.dobra-corpo{padding:.85rem .95rem 1rem}
+details.dobra>.dobra-corpo>p:first-child,
+details.dobra>.dobra-corpo>h2:first-child{margin-top:0}
+
+details.card-more{
+  margin-top:.65rem;
+  border-top:1px solid var(--line);
+  padding-top:.45rem;
+}
+details.card-more>summary{
+  list-style:none;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--soft);
+  padding:.35rem 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  user-select:none;
+}
+details.card-more>summary::-webkit-details-marker{display:none}
+details.card-more>summary::after{content:"▾";transition:transform .2s}
+details.card-more[open]>summary::after{transform:rotate(180deg)}
+details.card-more .g{margin-top:.35rem}
+
+/* ===== Botões ===== */
+button{
+  font:700 .98rem system-ui,-apple-system,sans-serif;
+  width:100%;
+  min-height:46px;
+  padding:.75rem 1rem;
+  border:1px solid transparent;
+  border-radius:var(--radius-sm);
+  background:var(--tape);
+  color:var(--tape-ink);
+  cursor:pointer;
+  transition:background .15s,transform .08s,border-color .15s;
+}
+button:hover{background:var(--tape-hover)}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.6;cursor:default}
+button[aria-pressed="false"]{
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+button[aria-pressed="false"]:hover{background:var(--surface)}
+
+/* Botões secundários mais discretos */
+button.sec,button.add,#oadd,#ochp,#opi,#ca{
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+button.sec:hover,button.add:hover,#oadd:hover,#ochp:hover,#opi:hover,#ca:hover{
+  background:var(--surface);
+}
+button.add{margin-top:.9rem;border-color:var(--tape);background:var(--accent-soft)}
+button.mini{
+  width:auto;
+  font-size:.86rem;
+  font-weight:700;
+  padding:.5rem .8rem;
+  min-height:42px;
+  margin-left:.4rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+button.mini:hover{background:var(--line)}
+.btn-prim{background:var(--tape)!important;color:var(--tape-ink)!important;border-color:transparent!important}
+.btn-prim:hover{background:var(--tape-hover)!important}
+.btn-del{color:var(--bad)!important;border-color:rgba(185,45,27,.25)!important}
+
+.card-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.card-btns button.mini{margin-left:0;flex:1 1 auto}
+
+/* ===== Navegação Inferior Fixa (4 Etapas) ===== */
+.etapas{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:36rem;
+  z-index:20;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.25rem;
+  padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom,0px));
+  background:var(--card);
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 18px rgba(0,0,0,.08);
+}
+.etapas button{
+  font-size:.76rem;
+  font-weight:700;
+  padding:.55rem .15rem;
+  min-height:46px;
+  line-height:1.15;
+  border-radius:var(--radius-sm);
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--soft);
+  box-shadow:none;
+}
+.etapas button[aria-pressed="false"]{
+  background:transparent;
+  color:var(--soft);
+  border-color:transparent;
+}
+.etapas button[aria-pressed="true"]{
+  background:var(--tape);
+  color:var(--tape-ink);
+}
+
+/* ===== Sub-abas (Gaveta / Caixa / Portas) ===== */
+#bg,#bc,#bp,#bj{
+  font-size:.9rem;
+  min-height:44px;
+  padding:.55rem .3rem;
+}
+
+/* ===== Cartões de Projeto (Tela Inicial) ===== */
+.proj-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.85rem .95rem;
+  margin-bottom:.7rem;
+  box-shadow:var(--shadow);
+}
+.proj-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.proj-title{font-size:1.02rem;font-weight:700;color:var(--ink);display:block;line-height:1.25}
+.proj-cli{display:block;color:var(--soft);font-size:.86rem;margin-top:.15rem}
+.proj-prazo{display:block;color:var(--soft);font-size:.82rem;margin-top:.3rem}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:.22rem .55rem;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:700;
+  white-space:nowrap;
+  flex:none;
+  color:#fff;
+}
+.sit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.sit-grid button{
+  padding:.7rem .35rem;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.sit-grid button .sit-num{display:block;font-size:1.75rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.sit-grid button .sit-lbl{font-size:.76rem;font-weight:600;opacity:.9}
+.cfg-box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.85rem .95rem;
+  margin-bottom:1rem;
+  box-shadow:var(--shadow);
+}
+.voltar-btn{
+  margin:0 0 .8rem!important;
+  display:inline-flex!important;
+  align-items:center;
+  gap:.3rem;
+}
+
+/* ===== Lista de Peças e Materiais ===== */
+.p{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:.5rem 1rem;
+  background:var(--card);
+  padding:.72rem .85rem;
+  border:1px solid var(--line);
+  border-bottom:0;
+  font-size:.94rem;
+}
+.p:first-of-type{border-top-left-radius:var(--radius-sm);border-top-right-radius:var(--radius-sm)}
+.p:last-of-type{border-bottom:1px solid var(--line);border-bottom-left-radius:var(--radius-sm);border-bottom-right-radius:var(--radius-sm)}
+.p-dir{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;margin-left:auto}
+.p-btns{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
+.p-btns button.mini{margin-left:0}
+.p b{font-size:1.08rem;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p small{display:block;color:var(--soft);font-size:.8rem}
+#otot.p{
+  border:1px solid rgba(242,189,29,.6);
+  border-radius:var(--radius);
+  background:var(--accent-soft);
+  font-weight:800;
+  font-size:1.1rem;
+  justify-content:center;
+  padding:.9rem;
+  margin:1rem 0;
+  font-variant-numeric:tabular-nums;
+}
+.mat-item{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.75rem .85rem;
+  margin-bottom:.7rem;
+  box-shadow:var(--shadow);
+}
+.mat-item>.g{gap:.55rem}
+.mat-item button.mini{margin:.55rem 0 0;width:100%}
+
+/* ===== Mensagens de Erro e Status ===== */
+#erro,#xe,#pe,#cm{color:var(--bad);font-weight:600;font-size:.92rem;min-height:0}
+#erro:empty,#xe:empty,#pe:empty,#cm:empty,#gm:empty,#omsg:empty{display:none}
+#gm,#omsg{font-weight:600;font-size:.92rem;color:var(--ink);padding:.5rem .7rem;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--line)}
+
+/* ===== Cartões 3D de Portas ===== */
+.tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+button.tc{
+  padding:.35rem .2rem .55rem;
+  font-size:.84rem;
+  font-weight:700;
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.cena{display:block;height:118px;perspective:380px;position:relative;overflow:hidden}
+.arm{position:absolute;left:50%;top:22px;width:64px;height:86px;margin-left:-32px;transform-style:preserve-3d;transform:scale(.68) rotateX(-14deg) rotateY(-24deg)}
 .arm i{position:absolute;box-sizing:border-box;border:1.5px solid #1f2a2e}
 .fundo{inset:0;background:linear-gradient(#8a6a48 0 48%,#c99c68 48% 52%,#8a6a48 52%);transform:translateZ(-28px)}
 .lado{top:0;left:0;width:28px;height:100%;background:#a57c50;transform-origin:left;transform:rotateY(90deg)}
@@ -48,20 +451,110 @@ button.tc{padding:.4rem .2rem;font-size:.9rem}
 @keyframes cima{0%,15%{transform:translateZ(1px) rotateX(0)}85%,100%{transform:translateZ(1px) rotateX(100deg)}}
 @keyframes baixo{0%,15%{transform:translateZ(1px) rotateX(0)}85%,100%{transform:translateZ(1px) rotateX(-100deg)}}
 @media (prefers-reduced-motion:reduce){.po{animation-play-state:paused!important;animation-delay:-1.6s!important}}
-button[aria-pressed="false"]{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
 [hidden]{display:none!important}
-svg{display:block;width:100%;height:auto;background:var(--card);border-radius:6px}
-svg rect{fill:var(--tape);stroke:var(--ink);stroke-width:1.5}
-svg rect.fd{fill:none;stroke-dasharray:6 4}
-svg text{fill:var(--ink);font:13px system-ui,sans-serif;text-anchor:middle}
-svg text.k{fill:#1f2a2e;font-weight:700}
-svg text.kf{font-weight:700}
+
+/* ===== Desenhos Técnicos SVG ===== */
+svg{
+  display:block;
+  width:100%;
+  height:auto;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+svg:not(.chapa-svg) rect{fill:var(--tape);stroke:var(--ink);stroke-width:1.5}
+svg:not(.chapa-svg) rect.fd{fill:none;stroke-dasharray:6 4}
+svg:not(.chapa-svg) text{fill:var(--ink);font:13px system-ui,sans-serif;text-anchor:middle}
+svg:not(.chapa-svg) text.k{fill:#1f2a2e;font-weight:700}
+svg:not(.chapa-svg) text.kf{font-weight:700}
+svg.chapa-svg text{text-anchor:middle}
+svg.chapa-svg text.cod-id{text-anchor:end}
+
+/* ===== Plano de Corte Colorido (estilo folha de oficina) ===== */
+.chapa-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.75rem;
+  margin:.9rem 0;
+  box-shadow:var(--shadow);
+}
+.chapa-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-bottom:.55rem;
+}
+.chapa-head b{font-size:1rem;color:var(--ink)}
+.chapa-uso{
+  display:inline-flex;
+  align-items:center;
+  padding:.2rem .55rem;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:700;
+  background:var(--accent-soft);
+  color:var(--ink);
+  border:1px solid rgba(242,189,29,.55);
+  font-variant-numeric:tabular-nums;
+}
+svg.chapa-svg{
+  background:#ffffff;
+  border:1.5px solid #2c3539;
+  border-radius:6px;
+}
+svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:700}
+.chapa-legenda{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:.35rem;
+  margin-top:.7rem;
+}
+.leg-item{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font-size:.86rem;
+  padding:.35rem .5rem;
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--ink);
+}
+.leg-cor{
+  width:16px;
+  height:16px;
+  border-radius:4px;
+  border:1px solid #2c3539;
+  flex:none;
+}
+.leg-cod{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.leg-nome{flex:1;min-width:0}
+.leg-med{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.esp-resumo{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin:.6rem 0;
+}
+.esp-pill{
+  font-size:.8rem;
+  font-weight:700;
+  padding:.28rem .6rem;
+  border-radius:999px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
 </style>
 </head>
 <body>
 <main>
 <h1>Calculadora de marcenaria</h1>
-<div class="g" style="margin-bottom:1rem;grid-template-columns:repeat(4,1fr);gap:.4rem"><button type="button" id="bg" aria-pressed="true">Gaveta</button><button type="button" id="bc" aria-pressed="false">Caixa</button><button type="button" id="bp" aria-pressed="false">Portas</button><button type="button" id="bj" aria-pressed="false">Projeto</button></div>
+<div class="g" style="margin-bottom:1rem;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem"><button type="button" id="bg" aria-pressed="true">Gaveta</button><button type="button" id="bc" aria-pressed="false">Caixa</button><button type="button" id="bp" aria-pressed="false">Portas</button><button type="button" id="bj" aria-pressed="false">Projeto</button></div>
 <div id="gv">
 <p>Corrediça telescópica, laterais por fora e fundo por baixo.</p>
 <form id="f" novalidate>
@@ -73,7 +566,9 @@ svg text.kf{font-weight:700}
 <label>Profundidade útil<input id="P" inputmode="decimal" value="500"></label>
 <label>Quantas gavetas iguais<input id="q" inputmode="numeric" value="1"></label>
 </div>
-<h2>Material e corrediça</h2>
+<details class="dobra">
+<summary>Ajustes de material, corrediça e frente</summary>
+<div class="dobra-corpo">
 <div class="g">
 <label>Chapa da caixa e frente<input id="E" inputmode="decimal" value="15"></label>
 <label>Chapa do fundo<input id="EF" inputmode="decimal" value="6"></label>
@@ -83,6 +578,8 @@ svg text.kf{font-weight:700}
 <label>Tipo de frente<select id="t"><option value="e">Embutida</option><option value="s">Sobreposta</option></select></label>
 <label id="rot">Folga em volta da frente<input id="F" inputmode="decimal" value="2"></label>
 </div>
+</div>
+</details>
 <label class="ok"><input type="checkbox" id="ok">Conferi as medidas no local</label>
 <button type="submit">Calcular peças</button>
 </form>
@@ -98,19 +595,26 @@ svg text.kf{font-weight:700}
 <label>Largura total<input class="m" id="xL" inputmode="decimal" value="1200"></label>
 <label>Altura total<input class="m" id="xA" inputmode="decimal" value="2200"></label>
 <label>Profundidade total<input class="m" id="xP" inputmode="decimal" value="550"></label>
+<label>Quantas divisórias<input id="xnd" inputmode="numeric" value="1"></label>
+<label>Prateleiras em cada vão<input id="xnp" inputmode="numeric" value="3"></label>
+</div>
+<details class="dobra">
+<summary>Ajustes de chapa, montagem e fundo</summary>
+<div class="dobra-corpo">
+<div class="g">
 <label>Chapa da caixa<input class="m" id="xE" inputmode="decimal" value="15"></label>
 <label>Chapa do fundo<input class="m" id="xEF" inputmode="decimal" value="6"></label>
 <label>Folga da prateleira na largura<input class="m" id="xfp" inputmode="decimal" value="1"></label>
-<label>Quantas divisórias<input id="xnd" inputmode="numeric" value="1"></label>
-<label>Prateleiras em cada vão<input id="xnp" inputmode="numeric" value="3"></label>
 <label>Montagem<select id="xmt"><option value="l">Laterais por fora</option><option value="b">Base e topo por fora</option></select></label>
 <label>Fundo<select id="xfu"><option value="p">Parafusado ou pregado</option><option value="r">Em rasgo</option></select></label>
 </div>
-<div class="g" id="xr" hidden>
+<div class="g" id="xr" hidden style="margin-top:.6rem">
 <label>Profundidade do rasgo<input class="m" id="xg" inputmode="decimal" value="7"></label>
 <label>Recuo do rasgo<input class="m" id="xrc" inputmode="decimal" value="10"></label>
 <label>Folga total do fundo<input class="m" id="xff" inputmode="decimal" value="1"></label>
 </div>
+</div>
+</details>
 <label class="ok"><input type="checkbox" id="xok">Conferi as medidas no local</label>
 <button type="submit">Calcular peças</button>
 </form>
@@ -132,6 +636,11 @@ svg text.kf{font-weight:700}
 <label>Largura a cobrir<input class="m" id="pL" inputmode="decimal" value="1200"></label>
 <label>Altura a cobrir<input class="m" id="pA" inputmode="decimal" value="2200"></label>
 <label>Quantas portas (lado a lado)<input id="pn" inputmode="numeric" value="2"></label>
+</div>
+<details class="dobra">
+<summary>Ajustes da porta, folgas e ferragens</summary>
+<div class="dobra-corpo">
+<div class="g">
 <label>Chapa da porta<input class="m" id="pE" inputmode="decimal" value="15"></label>
 <label data-t="ab">Folga entre portas e bordas<input class="m" id="pfo" inputmode="decimal" value="2"></label>
 <label data-t="a">Dobradiças por porta<input id="pdb" inputmode="numeric" value="4"></label>
@@ -140,6 +649,8 @@ svg text.kf{font-weight:700}
 <label data-t="b">Abre para<select id="pdir"><option>cima</option><option>baixo</option></select></label>
 <label data-t="b">Peso do material (kg/m³)<input id="prho" inputmode="numeric" value="750"></label>
 </div>
+</div>
+</details>
 <label class="ok"><input type="checkbox" id="pok">Conferi as medidas no local</label>
 <button type="submit">Calcular portas</button>
 </form>
@@ -151,13 +662,18 @@ svg text.kf{font-weight:700}
 <h2>Peças do projeto</h2>
 <div id="jl"></div>
 <h2>Plano de corte</h2>
+<details class="dobra">
+<summary>Configurar chapa, disco, refilo e veio</summary>
+<div class="dobra-corpo">
 <div class="g">
 <label>Comprimento da chapa (mm)<input id="sc" inputmode="decimal" value="2750"></label>
 <label>Largura da chapa (mm)<input id="sl" inputmode="decimal" value="1850"></label>
 <label>Espessura do disco (mm)<input id="sk" inputmode="decimal" value="3"></label>
 <label>Refilo em cada borda (mm)<input id="sr" inputmode="decimal" value="10"></label>
 </div>
-<label class="ok"><input type="checkbox" id="sv" checked>Material com veio (não girar as peças)</label>
+<label class="ok" style="margin-bottom:0"><input type="checkbox" id="sv" checked>Material com veio (não girar as peças)</label>
+</div>
+</details>
 <label class="ok"><input type="checkbox" id="so">Conferi as medidas no local</label>
 <button type="button" id="sb">Gerar plano de corte</button>
 <div id="pr"></div>
@@ -179,7 +695,9 @@ svg text.kf{font-weight:700}
 <button type="button" id="ochp">Trazer chapas do plano</button>
 </div>
 <p id="otot" class="p" aria-live="polite"></p>
-<h2>Minha marcenaria</h2>
+<details class="dobra">
+<summary>Dados da minha marcenaria e logo</summary>
+<div class="dobra-corpo">
 <label>Logo<input type="file" id="ologo" accept="image/png,image/jpeg"></label>
 <div class="g">
 <label>Nome da marcenaria<input id="onome"></label>
@@ -189,12 +707,16 @@ svg text.kf{font-weight:700}
 <label>CNPJ (opcional)<input id="ocnpj"></label>
 <label>Instagram (opcional)<input id="oig"></label>
 </div>
+</div>
+</details>
 <div class="g" style="margin-top:1rem">
 <button type="button" id="opc">PDF do cliente</button>
 <button type="button" id="opi">PDF interno</button>
 </div>
 <p id="omsg" role="alert" style="font-weight:600"></p>
-<h2>Adicionar peça própria (em mm)</h2>
+<details class="dobra">
+<summary>+ Adicionar peça própria (em mm)</summary>
+<div class="dobra-corpo">
 <div class="g">
 <label>Nome da peça<input id="cn"></label>
 <label>Quantidade<input id="cq" inputmode="numeric" value="1"></label>
@@ -204,7 +726,9 @@ svg text.kf{font-weight:700}
 </div>
 <label class="ok"><input type="checkbox" id="cs">Guardar no meu catálogo</label>
 <button type="button" id="ca">Adicionar peça</button>
-<p id="cm" role="alert" style="color:var(--bad);font-weight:600"></p>
+<p id="cm" role="alert"></p>
+</div>
+</details>
 <h2>Meu catálogo</h2>
 <div id="ct"></div>
 </div>
@@ -300,9 +824,9 @@ $('f').addEventListener('submit',e=>{
     const n=v=>String(arred(Math.round(v*10)/10/k)).replace('.',',');
     const p=[['A','Laterais',2,lf?A:ai,pc,E],['B','Base e topo',2,lf?li:L,pc,E],['C','Divisórias',nd,ai,pi,E],['D','Prateleiras',np*(nd+1),vao-fp,pi,E],['E','Fundo',1,ras?li+2*g-ff:L,ras?ai+2*g-ff:A,EF]].filter(x=>x[2]>0);
     const W=300,H=Math.max(160,Math.min(460,W*A/L)),t=12,x0=30,y0=20,vw=(W-2*t-nd*t)/(nd+1);
-    const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`,tx=(x,y,s)=>`<text class="kf" x="${x}" y="${y}">${s}</text>`;
+    const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`,tx=(x,y,s,c)=>`<text class="${c||'kf'}" x="${x}" y="${y}">${s}</text>`;
     let s=lf?r(x0,y0,t,H)+r(x0+W-t,y0,t,H)+r(x0+t,y0,W-2*t,t)+r(x0+t,y0+H-t,W-2*t,t):r(x0,y0,W,t)+r(x0,y0+H-t,W,t)+r(x0,y0+t,t,H-2*t)+r(x0+W-t,y0+t,t,H-2*t);
-    for(let j=0;j<=nd;j++){const x=x0+t+j*(vw+t);if(j<nd)s+=r(x+vw,y0+t,t,H-2*t)+tx(x+vw+t/2,y0+H/2,'C');for(let q=1;q<=np&&np<=12;q++){const y=y0+t+q*(H-2*t)/(np+1);s+=r(x,y,vw,6)+tx(x+vw/2,y-5,'D')}}
+    for(let j=0;j<=nd;j++){const x=x0+t+j*(vw+t);if(j<nd)s+=r(x+vw,y0+t,t,H-2*t)+`<text class="k" x="${x+vw+t/2}" y="${y0+H/2+4}" style="font-size:11px">C</text>`;for(let q=1;q<=np&&np<=12;q++){const y=y0+t+q*(H-2*t)/(np+1);s+=r(x,y,vw,6)+tx(x+vw/2,y-5,'D')}}
     s+=tx(x0-14,y0+H/2,'A')+tx(x0+W+14,y0+H/2,'A')+tx(x0+W/2,y0-6,'B')+tx(x0+W/2,y0+H+16,'B');
     $('xres').innerHTML=`<h2>Peças para cortar (${un})</h2>`+p.map(x=>`<div class="p"><span>${x[0]}. ${x[1]}<small>${x[2]} un., chapa de ${n(x[5])} ${un}</small></span><b>${n(x[3])} × ${n(x[4])}</b></div>`).join('')+`<p>Cada vão interno tem ${n(vao)} ${un} de largura.</p><h2>Onde vai cada peça</h2><svg viewBox="0 0 360 ${H+50}" role="img" aria-label="Móvel visto de frente com as peças identificadas">${s}</svg><p>Vista de frente, fora de escala. O fundo (E) fica atrás de tudo. Confira antes de cortar. A lista não desconta fita de borda.</p>`;
   });
@@ -351,13 +875,13 @@ $('f').addEventListener('submit',e=>{
   const salva=()=>{try{localStorage.setItem('projeto',JSON.stringify(j))}catch(e){}};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
   const f=v=>String(arred(v)).replace('.',',');
-  const linha=(p,btn)=>`<div class="p"><span>${esc(p.nome)}<small>${p.q} un., chapa de ${f(p.e)} mm</small></span><span><b>${f(p.c)} × ${f(p.l)}</b>${btn||''}</span></div>`;
+  const linha=(p,btn)=>`<div class="p"><span>${esc(p.nome)}<small>${p.q} un., chapa de ${f(p.e)} mm</small></span><span class="p-dir"><b>${f(p.c)} × ${f(p.l)}</b>${btn?`<span class="p-btns">${btn}</span>`:''}</span></div>`;
   const bt=(a,i,t)=>`<button type="button" class="mini" data-a="${a}" data-i="${i}">${t}</button>`;
   function mostra(){
     $('pr').innerHTML='';$('so').checked=false;
     $('jn').value=j.nome;
     const esp=[...new Set(j.grupos.flatMap(g=>g.pecas.map(p=>p.e)))];
-    $('jl').innerHTML=j.grupos.length?j.grupos.map((g,i)=>`<h2>${esc(g.titulo)} ${bt('rg',i,'Remover')}</h2>`+g.pecas.map(p=>linha(p)).join('')).join('')+'<p>'+esp.map(e=>`Chapa de ${f(e)} mm: ${j.grupos.flatMap(g=>g.pecas).filter(p=>p.e===e).reduce((s,p)=>s+p.q,0)} peças.`).join(' ')+'</p>':'<p>Nenhuma peça ainda. Calcule uma gaveta, caixa ou porta e toque em “Adicionar ao projeto”.</p>';
+    $('jl').innerHTML=j.grupos.length?j.grupos.map((g,i)=>`<h2>${esc(g.titulo)} ${bt('rg',i,'Remover')}</h2>`+g.pecas.map(p=>linha(p)).join('')).join('')+'<div class="esp-resumo">'+esp.map(e=>`<span class="esp-pill">Chapa ${f(e)} mm: ${j.grupos.flatMap(g=>g.pecas).filter(p=>p.e===e).reduce((s,p)=>s+p.q,0)} pçs</span>`).join('')+'</div>':'<p>Nenhuma peça ainda. Calcule uma gaveta, caixa ou porta e toque em “Adicionar ao projeto”.</p>';
     $('ct').innerHTML=j.cat.length?j.cat.map((p,i)=>linha(p,bt('uc',i,'Usar')+bt('rc',i,'Apagar'))).join(''):'<p>Marque “Guardar no meu catálogo” ao adicionar uma peça.</p>';
   }
   $('jn').oninput=()=>{j.nome=$('jn').value;salva()};
@@ -398,17 +922,52 @@ $('f').addEventListener('submit',e=>{
     if(!todas.length)return erro('Adicione peças ao projeto primeiro.');
     if(todas.length>600)return erro('O plano aceita até 600 peças por vez.');
     if(!$('so').checked)return erro('Marque “Conferi as medidas no local” para gerar o plano.');
+    const paleta=['#c5f5b8','#ffe766','#ffc993','#ffcfcc','#dcf8ea','#e0f899','#cbe8ff','#e2d4ff','#f7e2b8','#c2f0ee'];
+    const mapaCor=new Map();let proxId=1;
+    const infoPeca=p=>{
+      const chave=`${p.nome}|${p.c}|${p.l}`;
+      if(!mapaCor.has(chave)){const idx=proxId++;mapaCor.set(chave,{id:idx,cor:paleta[(idx-1)%paleta.length]})}
+      return mapaCor.get(chave);
+    };
+    const sw=Math.max(3,C*0.0018),pad=Math.max(12,C*0.006);
     let html='';
-    [...new Set(todas.map(p=>p.e))].forEach(e=>{
+    [...new Set(todas.map(p=>p.e))].forEach((e,ei)=>{
       const res=plano(todas.filter(p=>p.e===e),C-2*r,L-2*r,k,!veio);
       html+=`<h2>Chapas de ${f(e)} mm: ${res.chapas.length}</h2>`;
       if(res.fora.length)html+=`<p style="color:var(--bad);font-weight:600">Não cabem na chapa: ${res.fora.map(p=>esc(p.nome)+' '+f(p.c)+' × '+f(p.l)).join('; ')}</p>`;
       res.chapas.forEach((ch,i)=>{
         const uso=Math.round(ch.pos.reduce((s,a)=>s+a.w*a.h,0)/(C*L)*100);
-        html+=`<p>Chapa ${i+1}: ${uso}% aproveitada</p><svg viewBox="0 0 ${C} ${L}" role="img" aria-label="Plano da chapa ${i+1}"><rect class="fd" width="${C}" height="${L}"/>`+ch.pos.map((a,n)=>`<rect x="${a.x+r}" y="${a.y+r}" width="${a.w}" height="${a.h}" style="stroke-width:5"/><text class="k" x="${a.x+r+a.w/2}" y="${a.y+r+a.h/2+25}" style="font-size:70px">${n+1}</text>`).join('')+'</svg><ol>'+ch.pos.map(a=>`<li>${esc(a.p.nome)}: ${f(a.p.c)} × ${f(a.p.l)}${a.g?' (girada)':''}</li>`).join('')+'</ol>';
+        const patId=`hachura-${ei}-${i}`;
+        const legenda=new Map();
+        const rects=ch.pos.map(a=>{
+          const info=infoPeca(a.p);
+          const lk=`${info.id}|${a.g?1:0}`;
+          if(!legenda.has(lk))legenda.set(lk,{...info,p:a.p,g:a.g,q:0});
+          legenda.get(lk).q++;
+          const x=a.x+r,y=a.y+r,w=a.w,h=a.h;
+          const menor=Math.min(w,h);
+          const fMed=Math.max(32,Math.min(68,menor*0.2));
+          const fId=Math.max(34,Math.min(72,menor*0.22));
+          const cabeW=w>fMed*2.8&&h>fMed*1.8;
+          const cabeH=h>fMed*2.8&&w>fMed*1.8;
+          const cabeId=w>fId*2&&h>fId*1.2;
+          let txt='';
+          if(cabeW)txt+=`<text x="${x+w/2}" y="${y+fMed+pad*0.4}" fill="#1d4ed8" style="font-size:${fMed}px">${f(w)}</text>`;
+          if(cabeH)txt+=`<text x="${x+fMed+pad*0.4}" y="${y+h/2}" fill="#6d28d9" transform="rotate(-90 ${x+fMed+pad*0.4} ${y+h/2})" style="font-size:${fMed}px">${f(h)}</text>`;
+          if(cabeId)txt+=`<text class="cod-id" x="${x+w-pad}" y="${y+h-pad}" fill="#1f2a2e" style="font-size:${fId}px">N ${info.id}</text>`;
+          else txt+=`<text x="${x+w/2}" y="${y+h/2+Math.min(w,h)*0.22}" fill="#1f2a2e" style="font-size:${Math.max(26,Math.min(54,menor*0.5))}px">N${info.id}</text>`;
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${info.cor}" stroke="#2c3539" stroke-width="${sw}"/>${txt}`;
+        }).join('');
+        const legHtml=[...legenda.values()].sort((a,b)=>a.id-b.id).map(l=>`<div class="leg-item"><span class="leg-cor" style="background:${l.cor}"></span><span class="leg-cod">N ${l.id}</span><span class="leg-nome">${esc(l.p.nome)}${l.g?' (girada)':''} <small>${l.q}×</small></span><span class="leg-med">${f(l.p.c)} × ${f(l.p.l)}</span></div>`).join('');
+        html+=`<div class="chapa-card"><div class="chapa-head"><b>Chapa ${i+1}</b><span class="chapa-uso">${uso}% aproveitada</span></div>`+
+        `<svg class="chapa-svg" viewBox="0 0 ${C} ${L}" role="img" aria-label="Plano da chapa ${i+1}">`+
+        `<defs><pattern id="${patId}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="44" stroke="#d5dbe0" stroke-width="6"/></pattern></defs>`+
+        `<rect x="0" y="0" width="${C}" height="${L}" fill="#eef1f3" stroke="#9aa4ad" stroke-width="${sw}"/>`+
+        `<rect x="${r}" y="${r}" width="${C-2*r}" height="${L-2*r}" fill="url(#${patId})" stroke="#b8c0c7" stroke-width="${sw*0.7}"/>`+
+        rects+`</svg><div class="chapa-legenda">${legHtml}</div></div>`;
       });
     });
-    $('pr').innerHTML=html+'<p>Comprimento da chapa na horizontal. O plano busca um bom aproveitamento, mas pode não ser o melhor. Confira antes de cortar.</p>';
+    $('pr').innerHTML=html+'<p>Comprimento da chapa na horizontal (azul = horizontal, roxo = vertical, área hachurada = sobra). O plano busca um bom aproveitamento, mas pode não ser o melhor. Confira antes de cortar.</p>';
   };
 })();
 function plano(pecas,C,L,k,gira){
@@ -450,13 +1009,15 @@ function plano(pecas,C,L,k,gira){
   function lista(){
     $('oit').innerHTML='';
     o.itens.forEach((it,n)=>{
-      const box=document.createElement('div');box.className='g';box.style.marginBottom='1rem';
+      const box=document.createElement('div');box.className='mat-item';
+      const grid=document.createElement('div');grid.className='g';
       [['n','Material'],['l','Loja'],['q','Quantidade'],['v','Preço por unidade (R$)']].forEach(([k,t])=>{
         const l=document.createElement('label'),i=document.createElement('input');l.textContent=t;i.value=it[k]||'';
         if(k==='q'||k==='v')i.inputMode='decimal';
-        i.oninput=()=>{it[k]=i.value;salva();soma()};l.append(i);box.append(l);
+        i.oninput=()=>{it[k]=i.value;salva();soma()};l.append(i);grid.append(l);
       });
-      const b=document.createElement('button');b.type='button';b.className='mini';b.textContent='Remover material';
+      box.append(grid);
+      const b=document.createElement('button');b.type='button';b.className='mini btn-del';b.textContent='Remover material';
       b.onclick=()=>{o.itens.splice(n,1);salva();lista()};box.append(b);$('oit').append(box);
     });
     soma();
@@ -480,7 +1041,7 @@ function plano(pecas,C,L,k,gira){
     m('Gerando PDF...');
     if(!window.jspdf)return m('Não foi possível carregar o gerador de PDF. Verifique a internet.');
     const falta=[['nome','o nome da marcenaria'],['cli','o nome do cliente']].find(([k])=>!c[k].trim());
-    if(falta){m('Falta preencher '+falta[1]+'.');$('o'+falta[0]).focus({preventScroll:true});return}
+    if(falta){m('Falta preencher '+falta[1]+'.');const fe=$('o'+falta[0]),fd=fe.closest('details');if(fd)fd.open=true;fe.focus({preventScroll:true});return}
     if(isNaN(valor(c.mo))||o.itens.some(i=>isNaN(valor(i.q))||!String(i.v).trim()||isNaN(valor(i.v))))return m(isNaN(valor(c.mo))?'Confira o valor da mão de obra.':'Há material sem preço ou com quantidade inválida. Complete ou remova a linha.');
     const d=new window.jspdf.jsPDF();let y=15;
     const t=(s,tam,neg)=>{d.setFontSize(tam||11);d.setFont('helvetica',neg?'bold':'normal');d.splitTextToSize(String(s),180).forEach(l=>{if(y>282){d.addPage();y=20}d.text(l,15,y);y+=(tam||11)*.5})};
@@ -514,7 +1075,7 @@ function plano(pecas,C,L,k,gira){
   const el=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;return e};
   const sub=$('bg').parentElement,pj=$('pj'),main=sub.parentElement;
   const nav=el('div',['Medidas','Montar','Peças','Orçamento'].map((t,i)=>`<button type="button" id="et${i+1}">${i+1}. ${t}</button>`).join(''));
-  nav.className='g';nav.style.cssText='grid-template-columns:repeat(4,1fr);gap:.3rem;margin-bottom:1rem';
+  nav.className='etapas';
   const s1=el('div',`<label>Unidade das medidas<select id="gu"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></label>
   <h2>Medidas do móvel e chapas</h2><div class="g">${[['L','Largura',1200],['A','Altura',2200],['P','Profundidade',550],['E','Chapa da caixa',15],['EF','Chapa do fundo',6]].map(([i,t,v])=>`<label>${t}<input id="g${i}" inputmode="decimal" value="${v}"></label>`).join('')}</div>
   <button type="button" id="gok" style="margin-top:1rem">Usar e montar o móvel</button><p id="gm" role="alert" style="font-weight:600"></p>`);
@@ -523,7 +1084,7 @@ function plano(pecas,C,L,k,gira){
   s1.insertBefore($('jn').closest('label'),s1.firstChild);
   let n=$('omsg'),h=[...pj.querySelectorAll('h2')].find(x=>x.textContent==='Orçamento');
   while(h){const prox=h===n?null:h.nextElementSibling;s4.append(h);h=prox}
-  $('bj').hidden=true;sub.style.gridTemplateColumns='repeat(3,1fr)';
+  $('bj').hidden=true;sub.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
   let ultima='bg';
   const etapa=e=>{
     if(!$('gv').hidden)ultima='bg';if(!$('cx').hidden)ultima='bc';if(!$('pt').hidden)ultima='bp';
@@ -557,7 +1118,7 @@ function plano(pecas,C,L,k,gira){
   const ed=document.createElement('div'),ini=document.createElement('div');
   while(titulo.nextSibling)ed.append(titulo.nextSibling);
   main.append(ini,ed);
-  const voltar=document.createElement('button');voltar.type='button';voltar.className='mini';voltar.style.cssText='margin:0 0 .8rem';voltar.textContent='← Meus projetos';ed.prepend(voltar);
+  const voltar=document.createElement('button');voltar.type='button';voltar.className='mini voltar-btn';voltar.textContent='← Meus projetos';ed.prepend(voltar);
   const SIT={a:'Em andamento',c:'Concluídos',x:'Cancelados'},ids=['gL','gA','gP','gE','gEF'],padrao=[1200,2200,550,15,6];
   const copia=v=>JSON.parse(JSON.stringify(v)),k=()=>$('gu').value==='cm'?10:1;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -586,11 +1147,11 @@ function plano(pecas,C,L,k,gira){
     const ordem=p=>p.entrega?dias(p.entrega):1e9;
     const lista=b.lista.filter(p=>p.s===filtro&&(!pri||filtro!=='a'||nivel(p)===pri)).sort((x,y)=>ordem(x)-ordem(y));
     ini.innerHTML=`<p id="relogio"></p><button type="button" class="mini" data-cfg style="margin:0 0 .8rem" aria-expanded="${cfg}">⚙ Configurações</button>`+
-    (cfg?`<div style="background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.7rem;margin-bottom:1rem"><label>Tema<select id="tema">${[['','Automático'],['light','Claro'],['dark','Escuro']].map(([v,t])=>`<option value="${v}"${v===tema?' selected':''}>${t}</option>`).join('')}</select></label><label>Nome no topo<input id="nomeofi" value="${esc(OR.oficina())}"></label></div>`:'')+
-    `<div class="g" style="grid-template-columns:repeat(3,1fr)">${Object.entries(SIT).map(([s,t])=>`<button type="button" data-f="${s}" aria-pressed="${s===filtro}"><span style="display:block;font-size:2rem">${b.lista.filter(p=>p.s===s).length}</span><span style="font-size:.8rem">${t}</span></button>`).join('')}</div>
-    <button type="button" data-novo style="margin-top:1rem">Novo projeto</button><h2>${SIT[filtro]}</h2>`+
-    (filtro==='a'?`<label>Filtrar por prioridade<select id="pri">${[['','Todas'],...Object.entries(P).map(([k,v])=>[k,v[1]])].map(([v,t])=>`<option value="${v}"${v===pri?' selected':''}>${t}</option>`).join('')}</select></label><p><small>Urgente: até 7 dias ou atrasado. Atenção: de 8 a 60 dias. Tranquilo: mais de 60.</small></p>`:'')+
-    (lista.map(p=>{const c=P[nivel(p)];return `<div style="background:var(--card);border:1px solid var(--line);${p.s==='a'?`border-left:10px solid ${c[0]};`:''}border-radius:6px;padding:.7rem;margin-bottom:.6rem"><b>${esc(p.d.nome||'Projeto sem nome')}</b><br><small>${esc(p.d.c.cli||'Cliente não informado')}</small>${p.s==='a'?`<br><small><b>${c[1]}</b>. ${prazo(p)}</small>`:''}<label>Data de entrega<input type="date" data-d="${p.id}" value="${esc(p.entrega||'')}"></label><select data-s="${p.id}" aria-label="Situação">${Object.entries(SIT).map(([s,t])=>`<option value="${s}"${s===p.s?' selected':''}>${t.replace(/s$/,'')}</option>`).join('')}</select><button type="button" class="mini" data-a="${p.id}">Abrir</button><button type="button" class="mini" data-x="${p.id}">${apagar===p.id?'Confirmar exclusão':'Excluir'}</button></div>`}).join('')||'<p>Nenhum projeto aqui.</p>');
+    (cfg?`<div class="cfg-box"><label>Tema<select id="tema">${[['','Automático'],['light','Claro'],['dark','Escuro']].map(([v,t])=>`<option value="${v}"${v===tema?' selected':''}>${t}</option>`).join('')}</select></label><label>Nome no topo<input id="nomeofi" value="${esc(OR.oficina())}"></label></div>`:'')+
+    `<div class="sit-grid">${Object.entries(SIT).map(([s,t])=>`<button type="button" data-f="${s}" aria-pressed="${s===filtro}"><span class="sit-num">${b.lista.filter(p=>p.s===s).length}</span><span class="sit-lbl">${t}</span></button>`).join('')}</div>
+    <button type="button" data-novo style="margin-top:1rem">+ Novo projeto</button><h2>${SIT[filtro]}</h2>`+
+    (filtro==='a'?`<label>Filtrar por prioridade<select id="pri">${[['','Todas'],...Object.entries(P).map(([k,v])=>[k,v[1]])].map(([v,t])=>`<option value="${v}"${v===pri?' selected':''}>${t}</option>`).join('')}</select></label><p><small>Urgente: até 7 dias ou atrasado · Atenção: 8 a 60 dias · Tranquilo: +60 dias.</small></p>`:'')+
+    (lista.map(p=>{const c=P[nivel(p)],bc=nivel(p)==='y'?'#1a2326':'#fff';return `<div class="proj-card" style="${p.s==='a'?`border-left:5px solid ${c[0]};`:''}"><div class="proj-top"><div><b class="proj-title">${esc(p.d.nome||'Projeto sem nome')}</b><small class="proj-cli">${esc(p.d.c.cli||'Cliente não informado')}</small>${p.s==='a'?`<small class="proj-prazo">${prazo(p)}</small>`:''}</div>${p.s==='a'?`<span class="badge" style="background:${c[0]};color:${bc}">${c[1]}</span>`:''}</div><details class="card-more"><summary>Alterar data ou situação</summary><div class="g"><label>Data de entrega<input type="date" data-d="${p.id}" value="${esc(p.entrega||'')}"></label><label>Situação<select data-s="${p.id}" aria-label="Situação">${Object.entries(SIT).map(([s,t])=>`<option value="${s}"${s===p.s?' selected':''}>${t.replace(/s$/,'')}</option>`).join('')}</select></label></div></details><div class="card-btns"><button type="button" class="mini btn-prim" data-a="${p.id}">Abrir</button><button type="button" class="mini btn-del" data-x="${p.id}">${apagar===p.id?'Confirmar exclusão':'Excluir'}</button></div></div>`}).join('')||'<p>Nenhum projeto aqui.</p>');
     relogio();
   }
   function abrir(p){

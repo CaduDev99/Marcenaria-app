@@ -812,13 +812,18 @@ svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:70
 }
 .maq-col-lbl span{
   text-align:center;
-  font-size:.7rem;
+  font-size:.68rem;
   font-weight:700;
   color:var(--soft);
   font-variant-numeric:tabular-nums;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  line-height:1.18;
+  white-space:normal;
+}
+.maq-col-lbl span small{
+  display:block;
+  font-size:.64rem;
+  font-weight:800;
+  color:var(--ink);
 }
 .maq-bloco{
   position:relative;
@@ -1041,6 +1046,43 @@ svg.chapa-svg text{font-family:system-ui,-apple-system,sans-serif;font-weight:70
   grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
   gap:.45rem;
   margin-top:.55rem;
+}
+.maq-peso-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-top:.55rem;
+  padding-top:.55rem;
+  border-top:1px solid var(--line);
+}
+.maq-peso-row>span{
+  font-size:.8rem;
+  font-weight:700;
+  color:var(--soft);
+  white-space:nowrap;
+}
+.maq-peso-btns{
+  display:inline-flex;
+  gap:.3rem;
+}
+.maq-peso-btns button{
+  width:auto;
+  min-width:44px;
+  min-height:36px;
+  padding:.2rem .55rem;
+  font-size:.8rem;
+  font-weight:700;
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+.maq-peso-btns button[aria-pressed="true"]{
+  background:var(--tape);
+  color:var(--tape-ink);
+  border-color:var(--tape);
 }
 
 /* ===== Cena 3D Interativa (CSS 3D leve e offline) ===== */
@@ -1797,12 +1839,12 @@ function plano(pecas,C,L,k,gira){
   const maquetePadrao=()=>({
     maleiroTopo:{ativo:true,altura:400,qtd:3},
     colunas:[
-      {id:uid('c'),larguraMm:null,blocos:[{id:uid('b'),tipo:'cabideiro',qtd:1,alturaMm:null}]},
-      {id:uid('c'),larguraMm:null,blocos:[
+      {id:uid('c'),peso:1,larguraMm:null,blocos:[{id:uid('b'),tipo:'cabideiro',qtd:1,alturaMm:null}]},
+      {id:uid('c'),peso:1,larguraMm:null,blocos:[
         {id:uid('b'),tipo:'espelho',qtd:1,alturaMm:null},
         {id:uid('b'),tipo:'gavetas',qtd:4,alturaMm:700}
       ]},
-      {id:uid('c'),larguraMm:null,blocos:[
+      {id:uid('c'),peso:1,larguraMm:null,blocos:[
         {id:uid('b'),tipo:'maleiro',qtd:1,alturaMm:400},
         {id:uid('b'),tipo:'prateleiras',qtd:3,alturaMm:null}
       ]}
@@ -1849,6 +1891,7 @@ function plano(pecas,C,L,k,gira){
       },
       colunas:d.colunas.slice(0,6).map(col=>({
         id:col.id||uid('c'),
+        peso:col.peso>0?Math.max(0.5,Math.min(4,Number(col.peso))):1,
         larguraMm:col.larguraMm>0?Number(col.larguraMm):null,
         blocos:(Array.isArray(col.blocos)&&col.blocos.length?col.blocos:[{id:uid('b'),tipo:'livre',qtd:1,alturaMm:null}]).map(bl=>({
           id:bl.id||uid('b'),
@@ -1870,11 +1913,14 @@ function plano(pecas,C,L,k,gira){
     const lUtil=li-divTotal;
     const fixasW=m.colunas.filter(c=>c.larguraMm>0);
     const somaFixasW=fixasW.reduce((s,c)=>s+c.larguraMm,0);
-    const autoWCount=nc-fixasW.length;
-    const autoW=autoWCount>0?(lUtil-somaFixasW)/autoWCount:0;
-    const colWidths=m.colunas.map(c=>c.larguraMm>0?c.larguraMm:Math.max(0,autoW));
+    const autoCols=m.colunas.filter(c=>!(c.larguraMm>0));
+    const autoWCount=autoCols.length;
+    const somaPesos=autoCols.reduce((s,c)=>s+(c.peso>0?c.peso:1),0)||1;
+    const restoW=lUtil-somaFixasW;
+    const colWidths=m.colunas.map(c=>c.larguraMm>0?c.larguraMm:Math.max(0,restoW*((c.peso>0?c.peso:1)/somaPesos)));
+    const minAutoW=autoWCount>0?Math.min(...autoCols.map(c=>restoW*((c.peso>0?c.peso:1)/somaPesos))):Infinity;
     if(li<=0||lUtil<=0)erros.push('Largura pequena demais para a quantidade de colunas e chapas.');
-    else if(autoWCount>0&&autoW<=50)erros.push('As larguras fixas deixam pouco ou nenhum espaço para as colunas automáticas.');
+    else if(autoWCount>0&&minAutoW<=50)erros.push('As larguras fixas ou proporções deixam pouco ou nenhum espaço para as outras colunas.');
     else if(autoWCount===0&&Math.abs(somaFixasW-lUtil)>2)erros.push(`Soma das larguras das colunas (${fmt(somaFixasW)} ${getUn()}) diferente do vão útil (${fmt(lUtil)} ${getUn()}).`);
 
     const mtAtivo=Boolean(m.maleiroTopo&&m.maleiroTopo.ativo);
@@ -1933,7 +1979,11 @@ function plano(pecas,C,L,k,gira){
       return `<div class="maq-col" style="flex-grow:${Math.max(80,cl.w)};flex-basis:0">${col.blocos.map((b,bi)=>renderBloco2D(b,ci,bi,cl.heights[bi])).join('')}</div>`;
     }).join('');
 
-    const lblHtml=lay.colLayouts.map((cl,ci)=>`<span style="flex-grow:${Math.max(80,cl.w)};flex-basis:0">C${ci+1}: ${fmt(cl.w)}</span>`).join('');
+    const lblHtml=lay.colLayouts.map((cl,ci)=>{
+      const col=m.colunas[ci],p=col.peso>0?col.peso:1;
+      const mult=(!(col.larguraMm>0)&&p!==1)?` (${String(p).replace('.',',')}×)`:'';
+      return `<span style="flex-grow:${Math.max(80,cl.w)};flex-basis:0">C${ci+1}${mult}<small>${fmt(cl.w)}</small></span>`;
+    }).join('');
 
     return `<p class="maq-hint">${swapSrc?'Toque em outro bloco para <b>trocar de lugar</b> (ou toque no mesmo para cancelar).':'Toque em um bloco para editar, ou arraste para trocar de lugar.'}</p>`+
       `<div class="maq-2d-outer"><div class="maq-frame" style="width:${fW}px;height:${fH}px">${topoHtml}<div class="maq-cols">${colsHtml}</div></div></div>`+
@@ -2056,6 +2106,10 @@ function plano(pecas,C,L,k,gira){
         `<button type="button" data-mq="swap" class="${swapSrc?'ativo-swap':''}">${swapSrc?'Cancelar troca':'⇄ Trocar'}</button>`+
         `<button type="button" data-mq="addb">+ Bloco</button>`+
         `<button type="button" data-mq="delb" class="btn-del" ${col.blocos.length<=1?'disabled':''}>Remover</button>`+
+      `</div>`+
+      `<div class="maq-peso-row">`+
+        `<span>Largura da coluna ${ci+1}</span>`+
+        `<div class="maq-peso-btns">${[1,1.5,2].map(v=>`<button type="button" data-peso="${v}" aria-pressed="${!(col.larguraMm>0)&&(col.peso||1)===v}">${String(v).replace('.',',')}×</button>`).join('')}</div>`+
       `</div>`+
     `</div>`;
   }
@@ -2192,12 +2246,19 @@ function plano(pecas,C,L,k,gira){
       render();return;
     }
 
+    const pesoBtn=e.target.closest('[data-peso]');
+    if(pesoBtn&&sel){
+      const col=m.colunas[sel.ci];
+      col.peso=Number(pesoBtn.dataset.peso)||1;
+      col.larguraMm=null;
+      notificaSalva();render();return;
+    }
     const actBtn=e.target.closest('[data-mq]');
     if(!actBtn)return;
     const act=actBtn.dataset.mq;
     if(act==='desel'){sel=null;swapSrc=null;render();return}
     if(act==='col-mais'&&m.colunas.length<6){
-      m.colunas.push({id:uid('c'),larguraMm:null,blocos:[{id:uid('b'),tipo:'livre',qtd:1,alturaMm:null}]});
+      m.colunas.push({id:uid('c'),peso:1,larguraMm:null,blocos:[{id:uid('b'),tipo:'livre',qtd:1,alturaMm:null}]});
       notificaSalva();render();return;
     }
     if(act==='col-menos'&&m.colunas.length>1){

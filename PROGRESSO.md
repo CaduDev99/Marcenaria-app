@@ -39,7 +39,7 @@
 
 ### Maquete 2D interativa + prévia CSS 3D giratória (Opção A) ✅
 - Nova sub-aba **`Maquete`** dentro de `2. Montar` (`Maquete` | `Gaveta` | `Caixa` | `Portas`), usando automaticamente `L`, `A`, `P` e `E` do projeto (em `mm` ou `cm`).
-- **Editor 2D frontal proporcional:** colunas configuráveis (`1` a `6`, largura `Auto` ou fixa) e blocos de `Cabideiro`, `Gavetas` (com quantidade), `Prateleiras` (com quantidade), `Maleiro`, `Espelho` e `Vão livre` (altura `Auto` ou fixa).
+- **Editor 2D frontal proporcional:** colunas configuráveis (`1` a `6`, largura `Auto` proporcional `1×` / `1,5×` / `2×` ou medida fixa em `mm`/`cm`) e blocos de `Cabideiro`, `Gavetas` (com quantidade), `Prateleiras` (com quantidade), `Maleiro`, `Espelho` e `Vão livre` (altura `Auto` ou fixa). Rótulos das colunas em 2 linhas (`C2 (2×)` / `450`) para não cortar em móveis com 4+ colunas.
 - **Maleiros adaptáveis:** opção de **maleiro inteiro no topo** (faixa de fora a fora com altura e divisões editáveis) e/ou tipo **Maleiro** dentro de uma coluna específica.
 - **Reorganização:** tocar para editar, mover com setas (`← ↑ ↓ →`), **`⇄ Trocar`** (2 toques, ideal para celular) e arrastar/soltar no desktop; ao trocar um bloco de altura fixa para uma coluna que ficaria vazia acima, completa automaticamente com `Vão livre`.
 - **Prévia “3D Girar” (CSS 3D leve, 100% offline):** giro **360° livre** na horizontal (±75° na vertical) com traseira fechada (`Fundo`), `backface-visibility: hidden` nas etiquetas frontais, **zoom** de `60%` a `240%` (botões `−` / `100%` / `+`, roda do mouse e pinça com 2 dedos no celular) e botões rápidos `Frente`, `Ângulo` e `Costas`.

@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de gaveta</title>
+<meta name="claude:search" content="Calculadora de peças de gaveta para marcenaria, com corrediça telescópica. A pessoa informa o vão, a chapa e a folga, confirma as medidas e vê a lista de corte e a ordem de montagem.">
+<style>
+:root{--bg:#eef0ec;--card:#fff;--ink:#1f2a2e;--soft:#5b676b;--line:#c5ccc6;--tape:#f2c230;--bad:#a8321f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#172023;--card:#202b2f;--ink:#eef0ec;--soft:#a6b1b3;--line:#3b494e;--bad:#ff9a86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#172023;--card:#202b2f;--ink:#eef0ec;--soft:#a6b1b3;--line:#3b494e;--bad:#ff9a86;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1{font-size:1.9rem;line-height:1.1;margin:.5rem 0;padding-bottom:.6rem;border-bottom:14px solid;border-image:repeating-linear-gradient(90deg,var(--tape) 0 9px,var(--ink) 9px 10px) 0 0 14 0}
+h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.9rem;color:var(--soft)}
+input,select{font:600 1.15rem system-ui,sans-serif;width:100%;padding:.55rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.ok{flex-direction:row;justify-content:flex-start;align-items:center;gap:.6rem;margin:1.25rem 0;color:var(--ink);font-size:1rem}
+.ok input{width:1.5rem;height:1.5rem;flex:none}
+button{font:700 1.05rem system-ui,sans-serif;width:100%;padding:.9rem;border:0;border-radius:6px;background:var(--tape);color:#1f2a2e;cursor:pointer}
+.p{display:flex;justify-content:space-between;gap:1rem;background:var(--card);padding:.7rem .8rem;border-bottom:1px solid var(--line)}
+.p b{font-size:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p small{display:block;color:var(--soft)}
+#erro{color:var(--bad);font-weight:600}
+li{margin-bottom:.35rem}
+button.mini{width:auto;font-size:.85rem;padding:.3rem .6rem;margin-left:.4rem}
+#bg,#bc,#bp,#bj{font-size:.9rem;padding:.7rem .2rem}
+.tps{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+button.tc{padding:.4rem .2rem;font-size:.9rem}
+.cena{display:block;height:130px;perspective:420px;position:relative}
+.arm{position:absolute;left:50%;top:28px;width:64px;height:86px;margin-left:-32px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-24deg)}
+.arm i{position:absolute;box-sizing:border-box;border:1.5px solid #1f2a2e}
+.fundo{inset:0;background:linear-gradient(#8a6a48 0 48%,#c99c68 48% 52%,#8a6a48 52%);transform:translateZ(-28px)}
+.lado{top:0;left:0;width:28px;height:100%;background:#a57c50;transform-origin:left;transform:rotateY(90deg)}
+.teto{left:0;top:0;width:100%;height:28px;background:#c99c68;transform-origin:top;transform:rotateX(-90deg)}
+.po{top:0;height:100%;background:#eccb98}
+.po.e{left:0;width:50%;transform-origin:left;animation:ae 3.2s ease-in-out infinite alternate}
+.po.d{right:0;width:50%;transform-origin:right;animation:ad 3.2s ease-in-out infinite alternate}
+.po.t{right:0;width:54%;transform:translateZ(1px)}
+.po.f{left:0;width:54%;animation:co 3.2s ease-in-out infinite alternate}
+.po.bs{left:0;width:100%;transform-origin:top;animation:cima 3.2s ease-in-out infinite alternate}
+.po.bs.baixo{transform-origin:bottom;animation-name:baixo}
+@keyframes ae{0%,15%{transform:translateZ(1px) rotateY(0)}85%,100%{transform:translateZ(1px) rotateY(-105deg)}}
+@keyframes ad{0%,15%{transform:translateZ(1px) rotateY(0)}85%,100%{transform:translateZ(1px) rotateY(105deg)}}
+@keyframes co{0%,15%{transform:translateZ(4px)}85%,100%{transform:translateZ(4px) translateX(85%)}}
+@keyframes cima{0%,15%{transform:translateZ(1px) rotateX(0)}85%,100%{transform:translateZ(1px) rotateX(100deg)}}
+@keyframes baixo{0%,15%{transform:translateZ(1px) rotateX(0)}85%,100%{transform:translateZ(1px) rotateX(-100deg)}}
+@media (prefers-reduced-motion:reduce){.po{animation-play-state:paused!important;animation-delay:-1.6s!important}}
+button[aria-pressed="false"]{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+[hidden]{display:none!important}
+svg{display:block;width:100%;height:auto;background:var(--card);border-radius:6px}
+svg rect{fill:var(--tape);stroke:var(--ink);stroke-width:1.5}
+svg rect.fd{fill:none;stroke-dasharray:6 4}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif;text-anchor:middle}
+svg text.k{fill:#1f2a2e;font-weight:700}
+svg text.kf{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de marcenaria</h1>
+<div class="g" style="margin-bottom:1rem;grid-template-columns:repeat(4,1fr);gap:.4rem"><button type="button" id="bg" aria-pressed="true">Gaveta</button><button type="button" id="bc" aria-pressed="false">Caixa</button><button type="button" id="bp" aria-pressed="false">Portas</button><button type="button" id="bj" aria-pressed="false">Projeto</button></div>
+<div id="gv">
+<p>Corrediça telescópica, laterais por fora e fundo por baixo.</p>
+<form id="f" novalidate>
+<label>Unidade das medidas<select id="u"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm), aceita 25,7</option></select></label>
+<h2>Vão onde a gaveta entra</h2>
+<div class="g">
+<label>Largura do vão<input id="L" inputmode="decimal" value="500"></label>
+<label>Altura do vão<input id="A" inputmode="decimal" value="200"></label>
+<label>Profundidade útil<input id="P" inputmode="decimal" value="500"></label>
+<label>Quantas gavetas iguais<input id="q" inputmode="numeric" value="1"></label>
+</div>
+<h2>Material e corrediça</h2>
+<div class="g">
+<label>Chapa da caixa e frente<input id="E" inputmode="decimal" value="15"></label>
+<label>Chapa do fundo<input id="EF" inputmode="decimal" value="6"></label>
+<label>Comprimento da corrediça<input id="C" inputmode="decimal" value="450"></label>
+<label>Folga por lado (ver fabricante)<input id="S" inputmode="decimal" value="13"></label>
+<label>Altura da caixa<input id="H" inputmode="decimal" value="150"></label>
+<label>Tipo de frente<select id="t"><option value="e">Embutida</option><option value="s">Sobreposta</option></select></label>
+<label id="rot">Folga em volta da frente<input id="F" inputmode="decimal" value="2"></label>
+</div>
+<label class="ok"><input type="checkbox" id="ok">Conferi as medidas no local</label>
+<button type="submit">Calcular peças</button>
+</form>
+<p id="erro" role="alert"></p>
+<section id="res" aria-live="polite"></section>
+</div>
+<div id="cx" hidden>
+<p>Caixa reta com divisórias e prateleiras iguais. As divisórias vão da base ao topo.</p>
+<form id="xf" novalidate>
+<label>Unidade das medidas<select id="xu"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm), aceita 25,7</option></select></label>
+<h2>Medidas do móvel</h2>
+<div class="g">
+<label>Largura total<input class="m" id="xL" inputmode="decimal" value="1200"></label>
+<label>Altura total<input class="m" id="xA" inputmode="decimal" value="2200"></label>
+<label>Profundidade total<input class="m" id="xP" inputmode="decimal" value="550"></label>
+<label>Chapa da caixa<input class="m" id="xE" inputmode="decimal" value="15"></label>
+<label>Chapa do fundo<input class="m" id="xEF" inputmode="decimal" value="6"></label>
+<label>Folga da prateleira na largura<input class="m" id="xfp" inputmode="decimal" value="1"></label>
+<label>Quantas divisórias<input id="xnd" inputmode="numeric" value="1"></label>
+<label>Prateleiras em cada vão<input id="xnp" inputmode="numeric" value="3"></label>
+<label>Montagem<select id="xmt"><option value="l">Laterais por fora</option><option value="b">Base e topo por fora</option></select></label>
+<label>Fundo<select id="xfu"><option value="p">Parafusado ou pregado</option><option value="r">Em rasgo</option></select></label>
+</div>
+<div class="g" id="xr" hidden>
+<label>Profundidade do rasgo<input class="m" id="xg" inputmode="decimal" value="7"></label>
+<label>Recuo do rasgo<input class="m" id="xrc" inputmode="decimal" value="10"></label>
+<label>Folga total do fundo<input class="m" id="xff" inputmode="decimal" value="1"></label>
+</div>
+<label class="ok"><input type="checkbox" id="xok">Conferi as medidas no local</label>
+<button type="submit">Calcular peças</button>
+</form>
+<p id="xe" role="alert" style="color:var(--bad);font-weight:600"></p>
+<section id="xres" aria-live="polite"></section>
+</div>
+<div id="pt" hidden>
+<form id="pf" novalidate>
+<label>Unidade das medidas<select id="pu"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm), aceita 25,7</option></select></label>
+<p style="margin:1rem 0 .4rem">Toque no tipo de porta</p>
+<div class="tps">
+<button type="button" class="tc" data-v="a" aria-pressed="true"><span class="cena" aria-hidden="true"><span class="arm"><i class="fundo"></i><i class="lado"></i><i class="teto"></i><i class="po e"></i><i class="po d"></i></span></span>De abrir</button>
+<button type="button" class="tc" data-v="c" aria-pressed="false"><span class="cena" aria-hidden="true"><span class="arm"><i class="fundo"></i><i class="lado"></i><i class="teto"></i><i class="po t"></i><i class="po f"></i></span></span>De correr</button>
+<button type="button" class="tc" data-v="b" aria-pressed="false"><span class="cena" aria-hidden="true"><span class="arm"><i class="fundo"></i><i class="lado"></i><i class="teto"></i><i class="po bs" id="bs"></i></span></span>Basculante</button>
+</div>
+<select id="ptp" hidden><option value="a">De abrir</option><option value="c">De correr</option><option value="b">Basculante</option></select>
+<h2>Medidas</h2>
+<div class="g">
+<label>Largura a cobrir<input class="m" id="pL" inputmode="decimal" value="1200"></label>
+<label>Altura a cobrir<input class="m" id="pA" inputmode="decimal" value="2200"></label>
+<label>Quantas portas (lado a lado)<input id="pn" inputmode="numeric" value="2"></label>
+<label>Chapa da porta<input class="m" id="pE" inputmode="decimal" value="15"></label>
+<label data-t="ab">Folga entre portas e bordas<input class="m" id="pfo" inputmode="decimal" value="2"></label>
+<label data-t="a">Dobradiças por porta<input id="pdb" inputmode="numeric" value="4"></label>
+<label data-t="c">Sobreposição entre folhas<input class="m" id="ps" inputmode="decimal" value="30"></label>
+<label data-t="c">Desconto na altura (ver trilho)<input class="m" id="pdt" inputmode="decimal" value="40"></label>
+<label data-t="b">Abre para<select id="pdir"><option>cima</option><option>baixo</option></select></label>
+<label data-t="b">Peso do material (kg/m³)<input id="prho" inputmode="numeric" value="750"></label>
+</div>
+<label class="ok"><input type="checkbox" id="pok">Conferi as medidas no local</label>
+<button type="submit">Calcular portas</button>
+</form>
+<p id="pe" role="alert" style="color:var(--bad);font-weight:600"></p>
+<section id="pres" aria-live="polite"></section>
+</div>
+<div id="pj" hidden>
+<label style="margin-top:1rem">Nome do projeto<input id="jn" placeholder="Ex.: guarda-roupa do quarto"></label>
+<h2>Peças do projeto</h2>
+<div id="jl"></div>
+<h2>Plano de corte</h2>
+<div class="g">
+<label>Comprimento da chapa (mm)<input id="sc" inputmode="decimal" value="2750"></label>
+<label>Largura da chapa (mm)<input id="sl" inputmode="decimal" value="1850"></label>
+<label>Espessura do disco (mm)<input id="sk" inputmode="decimal" value="3"></label>
+<label>Refilo em cada borda (mm)<input id="sr" inputmode="decimal" value="10"></label>
+</div>
+<label class="ok"><input type="checkbox" id="sv" checked>Material com veio (não girar as peças)</label>
+<label class="ok"><input type="checkbox" id="so">Conferi as medidas no local</label>
+<button type="button" id="sb">Gerar plano de corte</button>
+<div id="pr"></div>
+<h2>Orçamento</h2>
+<div class="g">
+<label>Cliente<input id="ocli"></label>
+<label>Mão de obra (R$)<input id="omo" inputmode="decimal"></label>
+</div>
+<label>Descrição do móvel<input id="odesc"></label>
+<div class="g">
+<label>Pagamento<input id="opag"></label>
+<label>Prazo de entrega<input id="opz"></label>
+<label>Validade do orçamento<input id="oval" value="7 dias"></label>
+</div>
+<h2>Materiais</h2>
+<div id="oit"></div>
+<div class="g">
+<button type="button" id="oadd">Adicionar material</button>
+<button type="button" id="ochp">Trazer chapas do plano</button>
+</div>
+<p id="otot" class="p" aria-live="polite"></p>
+<h2>Minha marcenaria</h2>
+<label>Logo<input type="file" id="ologo" accept="image/png,image/jpeg"></label>
+<div class="g">
+<label>Nome da marcenaria<input id="onome"></label>
+<label>Marceneiro<input id="oresp"></label>
+<label>Telefone<input id="otel" inputmode="tel"></label>
+<label>Endereço<input id="oend"></label>
+<label>CNPJ (opcional)<input id="ocnpj"></label>
+<label>Instagram (opcional)<input id="oig"></label>
+</div>
+<div class="g" style="margin-top:1rem">
+<button type="button" id="opc">PDF do cliente</button>
+<button type="button" id="opi">PDF interno</button>
+</div>
+<p id="omsg" role="alert" style="font-weight:600"></p>
+<h2>Adicionar peça própria (em mm)</h2>
+<div class="g">
+<label>Nome da peça<input id="cn"></label>
+<label>Quantidade<input id="cq" inputmode="numeric" value="1"></label>
+<label>Comprimento<input id="cc" inputmode="decimal"></label>
+<label>Largura<input id="cl" inputmode="decimal"></label>
+<label>Chapa<input id="ce" inputmode="decimal" value="15"></label>
+</div>
+<label class="ok"><input type="checkbox" id="cs">Guardar no meu catálogo</label>
+<button type="button" id="ca">Adicionar peça</button>
+<p id="cm" role="alert" style="color:var(--bad);font-weight:600"></p>
+<h2>Meu catálogo</h2>
+<div id="ct"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['u','L','A','P','q','E','EF','C','S','H','t','F'];
+const medidas=ids.filter(i=>!['u','q','t'].includes(i));
+const arred=v=>Math.round(v*1000)/1000;
+const num=s=>Number(String(s).trim().replace(',','.'));
+let unidade='mm';
+function desenho(p,n){
+  const m=i=>n(p[i][2])+' × '+n(p[i][3]);
+  const peca=(x,y,w,h,l,c)=>`<rect class="${c||''}" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="${c?'kf':'k'}" x="${x+w/2}" y="${y+h/2+5}">${l}</text>`;
+  const tx=(y,s,c)=>`<text class="${c||''}" x="180" y="${y}">${s}</text>`;
+  return `<svg viewBox="0 0 360 540" role="img" aria-label="Gaveta vista de cima, com as peças afastadas">`+
+  tx(22,'B  Traseira: '+m(1))+peca(82,32,196,30,'B')+
+  peca(36,72,30,190,'A')+peca(294,72,30,190,'A')+tx(155,'A  Laterais (2)','kf')+tx(177,m(0))+
+  peca(82,272,196,30,'B')+tx(320,'B  Frente da caixa: '+m(1))+
+  peca(36,346,288,30,'D')+tx(394,'D  Frente aparente: '+m(3))+
+  peca(66,416,228,90,'C','fd')+tx(528,'C  Fundo, por baixo: '+m(2))+'</svg>';
+}
+function calcular(d){
+  const ext=d.L-2*d.S, int=ext-2*d.E, emb=d.t==='e';
+  const fl=emb?d.L-2*d.F:d.L+2*d.F, fa=emb?d.A-2*d.F:d.A+2*d.F;
+  return {ext,int,pecas:[
+    ['Lateral da caixa',2,d.C,d.H,d.E],
+    ['Frente e traseira da caixa',2,int,d.H,d.E],
+    ['Fundo',1,ext,d.C,d.EF],
+    ['Frente aparente',1,fl,fa,d.E]]};
+}
+function limpar(){$('res').innerHTML='';$('erro').textContent=''}
+function trocarUnidade(){
+  const nova=$('u').value;if(nova===unidade)return;
+  const k=nova==='cm'?0.1:10;
+  medidas.forEach(i=>{const v=num($(i).value);if($(i).value.trim()&&isFinite(v))$(i).value=String(arred(v*k)).replace('.',',')});
+  unidade=nova;
+}
+function rotulo(){$('rot').firstChild.textContent=$('t').value==='e'?'Folga em volta da frente':'Quanto a frente passa do vão, por lado'}
+try{const s=JSON.parse(localStorage.getItem('gaveta'));if(s)ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]})}catch(e){}
+unidade=$('u').value;
+rotulo();
+$('f').addEventListener('input',e=>{if(e.target.id!=='ok'){$('ok').checked=false}limpar();rotulo();trocarUnidade()});
+$('u').addEventListener('change',trocarUnidade);
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();limpar();
+  const d={t:$('t').value},raw={};
+  const k=unidade==='cm'?10:1;
+  ids.forEach(i=>{raw[i]=$(i).value});
+  medidas.forEach(i=>{d[i]=arred(num($(i).value)*k)});
+  d.q=num($('q').value);
+  const r=calcular(d);
+  let m='';
+  if([...medidas,'q'].some(i=>(!$(i).value.trim()||!isFinite(d[i])||d[i]<0||(i!=='F'&&i!=='S'&&d[i]===0))))m='Preencha todos os campos com números positivos.';
+  else if(!Number.isInteger(d.q))m='A quantidade de gavetas deve ser um número inteiro.';
+  else if(r.int<=0)m='O vão é estreito demais para essa chapa e folga.';
+  else if(d.C+(d.t==='e'?d.E:0)>d.P)m='A corrediça (mais a frente, se embutida) não cabe na profundidade.';
+  else if(d.H+d.EF>d.A)m='A caixa com o fundo é mais alta que o vão. Diminua a altura da caixa.';
+  else if(r.pecas.some(p=>p[2]<=0||p[3]<=0))m='A folga da frente é grande demais para o vão.';
+  else if(!$('ok').checked)m='Marque “Conferi as medidas no local” para ver as peças.';
+  if(m){$('erro').textContent=m;return}
+  const n=v=>String(arred(v/k)).replace('.',',');
+  const letra=['A','B','C','D'];
+  $('res').innerHTML='<h2>Peças para cortar ('+unidade+')</h2>'+r.pecas.map((p,j)=>`<div class="p"><span>${letra[j]}. ${p[0]}<small>${p[1]*d.q} un., chapa de ${n(p[4])} ${unidade}</small></span><b>${n(p[2])} × ${n(p[3])}</b></div>`).join('')+
+  '<h2>Onde vai cada peça</h2><p>Uma gaveta vista de cima, fora de escala. A altura das laterais, frente e traseira é a segunda medida.</p>'+desenho(r.pecas,n)+'<h2>Como montar</h2><ol><li>Coloque a frente e a traseira entre as duas laterais e fixe.</li><li>Confira o esquadro medindo as duas diagonais, que devem ser iguais.</li><li>Fixe o fundo por baixo.</li><li>Instale as corrediças na caixa e no móvel, na mesma altura dos dois lados.</li><li>Teste o deslizamento e só então fixe a frente aparente.</li></ol><p>Confira as medidas antes de cortar. Faça uma gaveta de teste. A lista não desconta fita de borda.</p>';
+  try{localStorage.setItem('gaveta',JSON.stringify(raw))}catch(e){}
+});
+
+(()=>{
+  const aba=c=>[['gv','bg'],['cx','bc'],['pt','bp'],['pj','bj']].forEach(([s,b])=>{$(s).hidden=b!==c;$(b).setAttribute('aria-pressed',b===c)});
+  ['bg','bc','bp','bj'].forEach(b=>$(b).onclick=()=>aba(b));
+  let un='mm';
+  const limpa=()=>{$('xres').innerHTML='';$('xe').textContent=''};
+  $('xf').addEventListener('input',e=>{
+    if(e.target.id!=='xok')$('xok').checked=false;
+    limpa();$('xr').hidden=$('xfu').value!=='r';
+    if($('xu').value!==un){un=$('xu').value;const f=un==='cm'?0.1:10;document.querySelectorAll('#xf .m').forEach(i=>{const v=num(i.value);if(i.value.trim()&&isFinite(v))i.value=String(arred(v*f)).replace('.',',')})}
+  });
+  $('xf').addEventListener('submit',e=>{
+    e.preventDefault();limpa();
+    const k=un==='cm'?10:1,d={};let vazio=false;
+    ['L','A','P','E','EF','fp','nd','np','g','rc','ff'].forEach(i=>{const s=$('x'+i).value;d[i]=num(s);if(!s.trim()||!isFinite(d[i])||d[i]<0)vazio=true;if(!['nd','np'].includes(i))d[i]=arred(d[i]*k)});
+    const {L,A,P,E,EF,fp,nd,np,g,rc,ff}=d,ras=$('xfu').value==='r',lf=$('xmt').value==='l';
+    const li=L-2*E,ai=A-2*E,vao=(li-nd*E)/(nd+1),pc=ras?P:P-EF,pi=ras?P-rc-EF:pc;
+    let m='';
+    if(vazio||!L||!A||!P||!E||!EF)m='Preencha todos os campos com números positivos.';
+    else if(!Number.isInteger(nd)||!Number.isInteger(np))m='Divisórias e prateleiras devem ser números inteiros.';
+    else if(vao-fp<=0||ai<=0||pi<=0)m='As peças não cabem. Confira medidas, chapa e divisórias.';
+    else if(np*E>=ai)m='Há prateleiras demais para essa altura.';
+    else if(ras&&(g<=0||g>=E||ff>=2*g))m='O rasgo deve ser menor que a chapa, e a folga menor que o dobro do rasgo.';
+    else if(!$('xok').checked)m='Marque “Conferi as medidas no local” para ver as peças.';
+    if(m){$('xe').textContent=m;return}
+    const n=v=>String(arred(Math.round(v*10)/10/k)).replace('.',',');
+    const p=[['A','Laterais',2,lf?A:ai,pc,E],['B','Base e topo',2,lf?li:L,pc,E],['C','Divisórias',nd,ai,pi,E],['D','Prateleiras',np*(nd+1),vao-fp,pi,E],['E','Fundo',1,ras?li+2*g-ff:L,ras?ai+2*g-ff:A,EF]].filter(x=>x[2]>0);
+    const W=300,H=Math.max(160,Math.min(460,W*A/L)),t=12,x0=30,y0=20,vw=(W-2*t-nd*t)/(nd+1);
+    const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`,tx=(x,y,s)=>`<text class="kf" x="${x}" y="${y}">${s}</text>`;
+    let s=lf?r(x0,y0,t,H)+r(x0+W-t,y0,t,H)+r(x0+t,y0,W-2*t,t)+r(x0+t,y0+H-t,W-2*t,t):r(x0,y0,W,t)+r(x0,y0+H-t,W,t)+r(x0,y0+t,t,H-2*t)+r(x0+W-t,y0+t,t,H-2*t);
+    for(let j=0;j<=nd;j++){const x=x0+t+j*(vw+t);if(j<nd)s+=r(x+vw,y0+t,t,H-2*t)+tx(x+vw+t/2,y0+H/2,'C');for(let q=1;q<=np&&np<=12;q++){const y=y0+t+q*(H-2*t)/(np+1);s+=r(x,y,vw,6)+tx(x+vw/2,y-5,'D')}}
+    s+=tx(x0-14,y0+H/2,'A')+tx(x0+W+14,y0+H/2,'A')+tx(x0+W/2,y0-6,'B')+tx(x0+W/2,y0+H+16,'B');
+    $('xres').innerHTML=`<h2>Peças para cortar (${un})</h2>`+p.map(x=>`<div class="p"><span>${x[0]}. ${x[1]}<small>${x[2]} un., chapa de ${n(x[5])} ${un}</small></span><b>${n(x[3])} × ${n(x[4])}</b></div>`).join('')+`<p>Cada vão interno tem ${n(vao)} ${un} de largura.</p><h2>Onde vai cada peça</h2><svg viewBox="0 0 360 ${H+50}" role="img" aria-label="Móvel visto de frente com as peças identificadas">${s}</svg><p>Vista de frente, fora de escala. O fundo (E) fica atrás de tudo. Confira antes de cortar. A lista não desconta fita de borda.</p>`;
+  });
+})();
+(()=>{
+  let un='mm';
+  const limpa=()=>{$('pres').innerHTML='';$('pe').textContent=''};
+  const mostra=()=>document.querySelectorAll('#pf [data-t]').forEach(l=>l.hidden=!l.dataset.t.includes($('ptp').value));
+  mostra();
+  document.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{
+    $('ptp').value=b.dataset.v;
+    document.querySelectorAll('.tc').forEach(o=>o.setAttribute('aria-pressed',o===b));
+    $('ptp').dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  $('pdir').addEventListener('input',()=>$('bs').classList.toggle('baixo',$('pdir').value==='baixo'));
+  $('pf').addEventListener('input',e=>{
+    if(e.target.id!=='pok')$('pok').checked=false;
+    limpa();mostra();
+    if($('pu').value!==un){un=$('pu').value;const f=un==='cm'?0.1:10;document.querySelectorAll('#pf .m').forEach(i=>{const v=num(i.value);if(i.value.trim()&&isFinite(v))i.value=String(arred(v*f)).replace('.',',')})}
+  });
+  $('pf').addEventListener('submit',e=>{
+    e.preventDefault();limpa();
+    const k=un==='cm'?10:1,t=$('ptp').value,d={};let ruim=false;
+    ['L','A','n','E','fo','db','s','dt','rho'].forEach(i=>{const el=$('p'+i),s=el.value;d[i]=num(s);if(!el.closest('label').hidden&&(!s.trim()||!isFinite(d[i])||d[i]<0))ruim=true;if(el.classList.contains('m'))d[i]=arred(d[i]*k)});
+    const {L,A,n:q,E,fo,db,s,dt,rho}=d;
+    const w=t==='c'?(L+s*(q-1))/q:(L-(q+1)*fo)/q,h=t==='c'?A-dt:A-2*fo;
+    let m='';
+    if(ruim||!L||!A||!E)m='Preencha todos os campos com números positivos.';
+    else if(!Number.isInteger(q)||q<1||q>12)m='Use de 1 a 12 portas.';
+    else if(t==='c'&&q<2)m='Porta de correr precisa de pelo menos 2 folhas.';
+    else if(!(w>0&&h>0)||(t==='c'&&s>=w))m='As folgas ou a sobreposição não cabem nessas medidas.';
+    else if(!$('pok').checked)m='Marque “Conferi as medidas no local” para ver as portas.';
+    if(m){$('pe').textContent=m;return}
+    const f=v=>String(arred(Math.round(v*10)/10/k)).replace('.',',');
+    const peso=(w*h*E/1e9*rho).toFixed(1).replace('.',',');
+    const extra=t==='a'?`<p>Separe ${db*q} dobradiças.</p>`:t==='c'?'<p>O trilho ocupa parte da profundidade: desconte das prateleiras e gavetas, conforme o fabricante.</p>':`<p>Abre para ${$('pdir').value}. Peso estimado de cada porta: <b>${peso} kg</b>, sem puxador. Escolha o pistão pela tabela do fabricante.</p>`;
+    const vw=300/q,H=Math.max(90,Math.min(400,300*A/L));let svg='';
+    const reg=t==='c'?`<h2>Para regular</h2><p>Cada folha deve cobrir a vizinha em <b>${f(s)} ${un}</b> quando fechada. A altura se ajusta nas roldanas, conforme o trilho.</p>`:`<h2>Para regular</h2><p>${q>1?`Fresta entre uma porta e outra: <b>${f(fo)} ${un}</b>. `:''}Fresta em cima, embaixo e nas pontas: <b>${f(fo)} ${un}</b>, contada da borda de fora do móvel. São medidas aproximadas: o ajuste depende da dobradiça.</p>`;
+    for(let i=0;i<q;i++){const x=30+i*vw;svg+=`<rect x="${x+1}" y="10" width="${vw-2}" height="${H}"/><text class="k" x="${x+vw/2}" y="${15+H/2}">P${i+1}</text>`}
+    $('pres').innerHTML=`<h2>Portas para cortar (${un})</h2><div class="p"><span>Porta<small>${q} un., chapa de ${f(E)} ${un}</small></span><b>${f(w)} × ${f(h)}</b></div>${extra}${reg}<h2>Onde vai cada porta</h2><svg viewBox="0 0 360 ${H+20}" role="img" aria-label="Portas vistas de frente">${svg}</svg><p>Largura × altura. Desenho fora de escala. Confira antes de cortar; fita de borda não descontada.</p>`;
+  });
+})();
+(()=>{
+  let j={nome:'',grupos:[],cat:[]};
+  try{const s=JSON.parse(localStorage.getItem('projeto'));if(s&&s.grupos&&s.cat)j=s}catch(e){}
+  const salva=()=>{try{localStorage.setItem('projeto',JSON.stringify(j))}catch(e){}};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  const f=v=>String(arred(v)).replace('.',',');
+  const linha=(p,btn)=>`<div class="p"><span>${esc(p.nome)}<small>${p.q} un., chapa de ${f(p.e)} mm</small></span><span><b>${f(p.c)} × ${f(p.l)}</b>${btn||''}</span></div>`;
+  const bt=(a,i,t)=>`<button type="button" class="mini" data-a="${a}" data-i="${i}">${t}</button>`;
+  function mostra(){
+    $('pr').innerHTML='';$('so').checked=false;
+    $('jn').value=j.nome;
+    const esp=[...new Set(j.grupos.flatMap(g=>g.pecas.map(p=>p.e)))];
+    $('jl').innerHTML=j.grupos.length?j.grupos.map((g,i)=>`<h2>${esc(g.titulo)} ${bt('rg',i,'Remover')}</h2>`+g.pecas.map(p=>linha(p)).join('')).join('')+'<p>'+esp.map(e=>`Chapa de ${f(e)} mm: ${j.grupos.flatMap(g=>g.pecas).filter(p=>p.e===e).reduce((s,p)=>s+p.q,0)} peças.`).join(' ')+'</p>':'<p>Nenhuma peça ainda. Calcule uma gaveta, caixa ou porta e toque em “Adicionar ao projeto”.</p>';
+    $('ct').innerHTML=j.cat.length?j.cat.map((p,i)=>linha(p,bt('uc',i,'Usar')+bt('rc',i,'Apagar'))).join(''):'<p>Marque “Guardar no meu catálogo” ao adicionar uma peça.</p>';
+  }
+  $('jn').oninput=()=>{j.nome=$('jn').value;salva()};
+  $('pj').addEventListener('click',e=>{
+    const {a,i}=e.target.dataset;if(!a)return;
+    if(a==='uc')j.grupos.push({titulo:'Do catálogo',pecas:[{...j.cat[i]}]});
+    else{if(e.target.textContent!=='Confirmar'){e.target.textContent='Confirmar';return}(a==='rg'?j.grupos:j.cat).splice(i,1)}
+    salva();mostra();
+  });
+  $('ca').onclick=()=>{
+    const p={nome:$('cn').value.trim(),q:num($('cq').value),c:num($('cc').value),l:num($('cl').value),e:num($('ce').value)};
+    if(!p.nome||!Number.isInteger(p.q)||![p.q,p.c,p.l,p.e].every(v=>v>0&&isFinite(v))){$('cm').textContent='Preencha nome, quantidade e medidas com valores positivos.';return}
+    $('cm').textContent='';j.grupos.push({titulo:'Peça própria',pecas:[p]});if($('cs').checked)j.cat.push({...p});
+    $('cn').value='';salva();mostra();
+  };
+  [['res','Gaveta'],['xres','Caixa'],['pres','Portas']].forEach(([id,titulo])=>{
+    const alvo=$(id),obs=new MutationObserver(()=>{
+      const linhas=alvo.querySelectorAll('.p');if(!linhas.length||alvo.querySelector('.add'))return;
+      const pecas=[...linhas].map(el=>{
+        const sm=el.querySelector('small').textContent,[,e,u]=sm.match(/chapa de ([\d,]+) (mm|cm)/),k=u==='cm'?10:1;
+        const [c,l]=el.querySelector('b').textContent.split(' × ').map(v=>arred(num(v)*k));
+        return {nome:titulo+': '+el.querySelector('span').firstChild.textContent.replace(/^[A-E]\. /,''),q:parseInt(sm),c,l,e:arred(num(e)*k)};
+      });
+      const b=document.createElement('button');b.type='button';b.className='add';b.textContent='Adicionar ao projeto';
+      b.onclick=()=>{j.grupos.push({titulo,pecas});salva();mostra();b.textContent='Adicionado ao projeto';b.disabled=true};
+      alvo.append(b);
+    });
+    obs.observe(alvo,{childList:true});
+  });
+  window.PJ={get:()=>({nome:j.nome,grupos:j.grupos}),set:d=>{j.nome=d.nome;j.grupos=d.grupos;salva();mostra()}};
+  mostra();
+  ['sc','sl','sk','sr','sv'].forEach(i=>$(i).addEventListener('input',()=>{$('pr').innerHTML='';$('so').checked=false}));
+  $('sb').onclick=()=>{
+    const C=num($('sc').value),L=num($('sl').value),k=num($('sk').value),r=num($('sr').value),veio=$('sv').checked;
+    const todas=j.grupos.flatMap(g=>g.pecas).flatMap(p=>Array(p.q).fill(p));
+    const erro=m=>{$('pr').innerHTML=`<p style="color:var(--bad);font-weight:600">${m}</p>`};
+    if(![C,L,k,r].every(v=>isFinite(v)&&v>=0)||!(C-2*r>0&&L-2*r>0))return erro('Confira as medidas da chapa, do disco e do refilo.');
+    if(!todas.length)return erro('Adicione peças ao projeto primeiro.');
+    if(todas.length>600)return erro('O plano aceita até 600 peças por vez.');
+    if(!$('so').checked)return erro('Marque “Conferi as medidas no local” para gerar o plano.');
+    let html='';
+    [...new Set(todas.map(p=>p.e))].forEach(e=>{
+      const res=plano(todas.filter(p=>p.e===e),C-2*r,L-2*r,k,!veio);
+      html+=`<h2>Chapas de ${f(e)} mm: ${res.chapas.length}</h2>`;
+      if(res.fora.length)html+=`<p style="color:var(--bad);font-weight:600">Não cabem na chapa: ${res.fora.map(p=>esc(p.nome)+' '+f(p.c)+' × '+f(p.l)).join('; ')}</p>`;
+      res.chapas.forEach((ch,i)=>{
+        const uso=Math.round(ch.pos.reduce((s,a)=>s+a.w*a.h,0)/(C*L)*100);
+        html+=`<p>Chapa ${i+1}: ${uso}% aproveitada</p><svg viewBox="0 0 ${C} ${L}" role="img" aria-label="Plano da chapa ${i+1}"><rect class="fd" width="${C}" height="${L}"/>`+ch.pos.map((a,n)=>`<rect x="${a.x+r}" y="${a.y+r}" width="${a.w}" height="${a.h}" style="stroke-width:5"/><text class="k" x="${a.x+r+a.w/2}" y="${a.y+r+a.h/2+25}" style="font-size:70px">${n+1}</text>`).join('')+'</svg><ol>'+ch.pos.map(a=>`<li>${esc(a.p.nome)}: ${f(a.p.c)} × ${f(a.p.l)}${a.g?' (girada)':''}</li>`).join('')+'</ol>';
+      });
+    });
+    $('pr').innerHTML=html+'<p>Comprimento da chapa na horizontal. O plano busca um bom aproveitamento, mas pode não ser o melhor. Confira antes de cortar.</p>';
+  };
+})();
+function plano(pecas,C,L,k,gira){
+  const ordens=[(a,b)=>b.c*b.l-a.c*a.l,(a,b)=>Math.max(b.c,b.l)-Math.max(a.c,a.l),(a,b)=>b.l-a.l||b.c-a.c,(a,b)=>b.c-a.c||b.l-a.l];
+  let melhor=null;
+  for(const ordem of ordens)for(const modo of [0,1,2]){
+    const chapas=[],fora=[];
+    for(const p of [...pecas].sort(ordem)){
+      const lados=gira?[[p.c,p.l,false],[p.l,p.c,true]]:[[p.c,p.l,false]];
+      const procura=ch=>{let b=null;ch.livre.forEach((q,i)=>lados.forEach(([w,h,g])=>{if(w<=q.w&&h<=q.h){const s=q.w*q.h-w*h;if(!b||s<b.s)b={s,i,w,h,g}}}));return b};
+      let ch=null,b=null;
+      for(const c of chapas){const t=procura(c);if(t&&(!b||t.s<b.s)){ch=c;b=t}}
+      if(!b){const nova={livre:[{x:0,y:0,w:C,h:L}],pos:[]};b=procura(nova);if(!b){fora.push(p);continue}ch=nova;chapas.push(ch)}
+      const q=ch.livre.splice(b.i,1)[0],{w,h}=b;
+      ch.pos.push({x:q.x,y:q.y,w,h,g:b.g,p});
+      const rw=q.w-w-k,rh=q.h-h-k,horizontal=modo===0?true:modo===1?false:rw<rh;
+      if(rw>0)ch.livre.push({x:q.x+w+k,y:q.y,w:rw,h:horizontal?h:q.h});
+      if(rh>0)ch.livre.push({x:q.x,y:q.y+h+k,w:horizontal?q.w:w,h:rh});
+    }
+    const sobra=chapas.length?Math.max(0,...chapas[chapas.length-1].livre.map(q=>q.w*q.h)):0;
+    if(!melhor||chapas.length<melhor.chapas.length||(chapas.length===melhor.chapas.length&&sobra>melhor.sobra))melhor={chapas,fora,sobra};
+  }
+  return melhor;
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(()=>{
+  const campos=['cli','mo','desc','pag','pz','val','nome','resp','tel','end','cnpj','ig'];
+  let o={itens:[],logo:null,c:{}};
+  try{const s=JSON.parse(localStorage.getItem('orc'));if(s&&s.itens)o=s}catch(e){}
+  const salva=()=>{try{localStorage.setItem('orc',JSON.stringify(o))}catch(e){}};
+  const valor=s=>{s=String(s).replace(/[R$\s]/g,'');if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const v=Number(s);return isFinite(v)&&v>=0?v:NaN};
+  const rs=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const sub=i=>(valor(i.q)||0)*(valor(i.v)||0);
+  const total=()=>o.itens.reduce((s,i)=>s+sub(i),0)+(valor(o.c.mo||'')||0);
+  const soma=()=>$('otot').textContent='Total do projeto: '+rs(total());
+  function lista(){
+    $('oit').innerHTML='';
+    o.itens.forEach((it,n)=>{
+      const box=document.createElement('div');box.className='g';box.style.marginBottom='1rem';
+      [['n','Material'],['l','Loja'],['q','Quantidade'],['v','Preço por unidade (R$)']].forEach(([k,t])=>{
+        const l=document.createElement('label'),i=document.createElement('input');l.textContent=t;i.value=it[k]||'';
+        if(k==='q'||k==='v')i.inputMode='decimal';
+        i.oninput=()=>{it[k]=i.value;salva();soma()};l.append(i);box.append(l);
+      });
+      const b=document.createElement('button');b.type='button';b.className='mini';b.textContent='Remover material';
+      b.onclick=()=>{o.itens.splice(n,1);salva();lista()};box.append(b);$('oit').append(box);
+    });
+    soma();
+  }
+  campos.forEach(k=>{const el=$('o'+k);if(o.c[k]!=null)el.value=o.c[k];o.c[k]=el.value;el.oninput=()=>{o.c[k]=el.value;salva();soma()}});
+  $('oadd').onclick=()=>{o.itens.push({n:'',l:'',q:'1',v:''});salva();lista()};
+  $('ochp').onclick=()=>{
+    const hs=[...$('pr').querySelectorAll('h2')];
+    if(!hs.length){$('omsg').textContent='Gere o plano de corte primeiro.';return}
+    hs.forEach(h=>{const [n,q]=h.textContent.split(': '),nome=n.replace('Chapas','Chapa'),j=o.itens.find(i=>i.n===nome);if(j)j.q=q;else o.itens.push({n:nome,l:'',q,v:''})});
+    $('omsg').textContent='';salva();lista();
+  };
+  $('ologo').onchange=e=>{
+    const arq=e.target.files[0];if(!arq)return;
+    const fr=new FileReader();
+    fr.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,400/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);o.logo={d:cv.toDataURL('image/png'),w:cv.width,h:cv.height};salva();$('omsg').textContent='Logo adicionada.'};img.src=fr.result};
+    fr.readAsDataURL(arq);
+  };
+  async function pdf(interno){
+    const m=t=>{const el=$('omsg');el.textContent=t;el.scrollIntoView&&el.scrollIntoView({block:'center'})},c=o.c;
+    m('Gerando PDF...');
+    if(!window.jspdf)return m('Não foi possível carregar o gerador de PDF. Verifique a internet.');
+    const falta=[['nome','o nome da marcenaria'],['cli','o nome do cliente']].find(([k])=>!c[k].trim());
+    if(falta){m('Falta preencher '+falta[1]+'.');$('o'+falta[0]).focus({preventScroll:true});return}
+    if(isNaN(valor(c.mo))||o.itens.some(i=>isNaN(valor(i.q))||!String(i.v).trim()||isNaN(valor(i.v))))return m(isNaN(valor(c.mo))?'Confira o valor da mão de obra.':'Há material sem preço ou com quantidade inválida. Complete ou remova a linha.');
+    const d=new window.jspdf.jsPDF();let y=15;
+    const t=(s,tam,neg)=>{d.setFontSize(tam||11);d.setFont('helvetica',neg?'bold':'normal');d.splitTextToSize(String(s),180).forEach(l=>{if(y>282){d.addPage();y=20}d.text(l,15,y);y+=(tam||11)*.5})};
+    if(o.logo){const k=Math.min(50/o.logo.w,25/o.logo.h);d.addImage(o.logo.d,'PNG',15,10,o.logo.w*k,o.logo.h*k);y=10+o.logo.h*k+8}
+    t(c.nome,18,true);
+    [c.resp,c.tel,c.end,c.cnpj&&'CNPJ: '+c.cnpj,c.ig&&'Instagram: '+c.ig].filter(Boolean).forEach(x=>t(x,10));
+    y+=6;t(interno?'Orçamento interno (não enviar ao cliente)':'Orçamento',14,true);
+    const num_=String(Date.now()).slice(-6);
+    t('Nº '+num_+', em '+new Date().toLocaleDateString('pt-BR'));t('Cliente: '+c.cli);if(c.desc)t('Móvel: '+c.desc);
+    y+=4;
+    if(interno){o.itens.forEach(i=>t(`${i.n} (${i.l||'loja não informada'}): ${i.q} x ${rs(valor(i.v))} = ${rs(sub(i))}`));t('Mão de obra: '+rs(valor(c.mo)))}
+    y+=4;t('Valor total: '+rs(total()),15,true);y+=4;
+    if(c.pag)t('Pagamento: '+c.pag);if(c.pz)t('Prazo de entrega: '+c.pz);if(c.val)t('Validade: '+c.val);
+    const arquivo=(interno?'orcamento-interno-':'orcamento-')+num_+'.pdf';
+    try{
+      const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+      if(dl){await dl.save({filename:arquivo,data:d.output('blob')});m('PDF salvo. Para enviar, anexe o arquivo no WhatsApp.')}
+      else{d.save(arquivo);m('Tentei baixar o PDF. Se ele não aparecer em Downloads, abra este arquivo direto no Chrome: a pré-visualização pode bloquear o download.')}
+    }catch(e){m('O PDF não foi salvo ('+(e&&(e.code||e.message)||'erro')+'). Toque no botão de novo e permita o download.')}
+  }
+  $('opc').onclick=()=>pdf(false);$('opi').onclick=()=>pdf(true);
+  const doProjeto=['cli','mo','desc','pag','pz','val'];
+  window.OR={get:()=>({itens:o.itens,c:Object.fromEntries(doProjeto.map(k=>[k,o.c[k]||'']))}),
+    set:d=>{o.itens=d.itens;doProjeto.forEach(k=>{o.c[k]=$('o'+k).value=d.c[k]||''});salva();$('omsg').textContent='';lista()},
+    oficina:()=>o.c.nome||o.c.resp||'',nome:v=>{o.c.nome=$('onome').value=v;salva()}};
+  lista();
+})();
+</script>
+<script>
+(()=>{
+  const el=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;return e};
+  const sub=$('bg').parentElement,pj=$('pj'),main=sub.parentElement;
+  const nav=el('div',['Medidas','Montar','Peças','Orçamento'].map((t,i)=>`<button type="button" id="et${i+1}">${i+1}. ${t}</button>`).join(''));
+  nav.className='g';nav.style.cssText='grid-template-columns:repeat(4,1fr);gap:.3rem;margin-bottom:1rem';
+  const s1=el('div',`<label>Unidade das medidas<select id="gu"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></label>
+  <h2>Medidas do móvel e chapas</h2><div class="g">${[['L','Largura',1200],['A','Altura',2200],['P','Profundidade',550],['E','Chapa da caixa',15],['EF','Chapa do fundo',6]].map(([i,t,v])=>`<label>${t}<input id="g${i}" inputmode="decimal" value="${v}"></label>`).join('')}</div>
+  <button type="button" id="gok" style="margin-top:1rem">Usar e montar o móvel</button><p id="gm" role="alert" style="font-weight:600"></p>`);
+  const s4=el('div','');
+  main.insertBefore(nav,sub);main.insertBefore(s1,sub);main.append(s4);
+  s1.insertBefore($('jn').closest('label'),s1.firstChild);
+  let n=$('omsg'),h=[...pj.querySelectorAll('h2')].find(x=>x.textContent==='Orçamento');
+  while(h){const prox=h===n?null:h.nextElementSibling;s4.append(h);h=prox}
+  $('bj').hidden=true;sub.style.gridTemplateColumns='repeat(3,1fr)';
+  let ultima='bg';
+  const etapa=e=>{
+    if(!$('gv').hidden)ultima='bg';if(!$('cx').hidden)ultima='bc';if(!$('pt').hidden)ultima='bp';
+    s1.hidden=e!==1;s4.hidden=e!==4;sub.hidden=e!==2;
+    if(e===2)$(ultima).click();else{$('gv').hidden=$('cx').hidden=$('pt').hidden=true}
+    pj.hidden=e!==3;
+    [1,2,3,4].forEach(i=>$('et'+i).setAttribute('aria-pressed',i===e));
+  };
+  [1,2,3,4].forEach(i=>$('et'+i).onclick=()=>etapa(i));
+  const manda=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
+  ['u','xu','pu'].forEach(i=>$(i).closest('label').hidden=true);
+  let un=$('u').value;
+  const conv=(v,de,para)=>String(arred(num(v)*(de==='cm'?10:1)/(para==='cm'?10:1))).replace('.',',');
+  const ids=['gL','gA','gP','gE','gEF'];
+  $('gu').value=un;
+  if(un==='cm')ids.forEach(i=>$(i).value=conv($(i).value,'mm','cm'));
+  ['xu','pu'].forEach(i=>manda(i,un));
+  $('gu').onchange=()=>{const nova=$('gu').value;ids.forEach(i=>{if($(i).value.trim()&&isFinite(num($(i).value)))$(i).value=conv($(i).value,un,nova)});un=nova;['u','xu','pu'].forEach(i=>manda(i,un))};
+  $('gok').onclick=()=>{
+    if(ids.some(i=>!(num($(i).value)>0))){$('gm').textContent='Preencha todas as medidas com números positivos.';return}
+    $('gm').textContent='';
+    [['gL','xL','pL'],['gA','xA','pA'],['gP','xP'],['gE','xE','pE','E'],['gEF','xEF','EF']].forEach(([de,...para])=>para.forEach(i=>manda(i,$(de).value)));
+    ultima='bc';$('gv').hidden=$('pt').hidden=true;$('cx').hidden=false;etapa(2);
+  };
+  etapa(1);
+})();
+</script>
+<script>
+(()=>{
+  const main=document.querySelector('main'),titulo=main.querySelector('h1');
+  const ed=document.createElement('div'),ini=document.createElement('div');
+  while(titulo.nextSibling)ed.append(titulo.nextSibling);
+  main.append(ini,ed);
+  const voltar=document.createElement('button');voltar.type='button';voltar.className='mini';voltar.style.cssText='margin:0 0 .8rem';voltar.textContent='← Meus projetos';ed.prepend(voltar);
+  const SIT={a:'Em andamento',c:'Concluídos',x:'Cancelados'},ids=['gL','gA','gP','gE','gEF'],padrao=[1200,2200,550,15,6];
+  const copia=v=>JSON.parse(JSON.stringify(v)),k=()=>$('gu').value==='cm'?10:1;
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  let b={atual:null,lista:[]},filtro='a',apagar=null,pri='',cfg=false,tema='';
+  try{tema=localStorage.getItem('tema')||''}catch(e){}
+  const aplicaTema=()=>{if(tema)document.documentElement.dataset.theme=tema;else delete document.documentElement.dataset.theme};
+  aplicaTema();
+  const P={r:['#d93025','Urgente'],y:['#f2b400','Atenção'],g:['#1e8e3e','Tranquilo'],n:['#8a9497','Sem data']};
+  const dias=v=>{const [a,m,d]=v.split('-').map(Number),h=new Date();return Math.round((new Date(a,m-1,d)-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/864e5)};
+  const nivel=p=>!p.entrega?'n':dias(p.entrega)<=7?'r':dias(p.entrega)<=60?'y':'g';
+  const prazo=p=>{if(!p.entrega)return 'Sem data de entrega';const n=dias(p.entrega);return n<0?`Atrasado há ${-n} dia(s)`:n===0?'Entrega hoje':`Faltam ${n} dia(s)`};
+  const relogio=()=>{const r=$('relogio');if(r)r.textContent=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})};
+  setInterval(relogio,15000);
+  const campo=document.createElement('label');campo.innerHTML='Data de entrega<input type="date" id="dent">';
+  $('jn').closest('label').after(campo);
+  $('dent').addEventListener('input',()=>{const p=b.lista.find(p=>p.id===b.atual);if(p){p.entrega=$('dent').value;salva()}});
+  try{const s=JSON.parse(localStorage.getItem('projetos'));if(s&&s.lista)b=s}catch(e){}
+  const salva=()=>{try{localStorage.setItem('projetos',JSON.stringify(b))}catch(e){}};
+  const ler=()=>({...copia(PJ.get()),...copia(OR.get()),m:ids.map(i=>arred(num($(i).value)*k()))});
+  const guarda=()=>{const p=b.lista.find(p=>p.id===b.atual);if(p){p.d=ler();salva()}};
+  const novoId=()=>Date.now()+''+Math.floor(Math.random()*1000);
+  const antigo=ler();
+  if(!b.lista.length&&(antigo.nome||antigo.grupos.length)){b.atual=novoId();b.lista.push({id:b.atual,s:'a',d:antigo});salva()}
+  function inicio(){
+    ed.hidden=true;ini.hidden=false;titulo.textContent=OR.oficina()||'Minha marcenaria';
+    const ordem=p=>p.entrega?dias(p.entrega):1e9;
+    const lista=b.lista.filter(p=>p.s===filtro&&(!pri||filtro!=='a'||nivel(p)===pri)).sort((x,y)=>ordem(x)-ordem(y));
+    ini.innerHTML=`<p id="relogio"></p><button type="button" class="mini" data-cfg style="margin:0 0 .8rem" aria-expanded="${cfg}">⚙ Configurações</button>`+
+    (cfg?`<div style="background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.7rem;margin-bottom:1rem"><label>Tema<select id="tema">${[['','Automático'],['light','Claro'],['dark','Escuro']].map(([v,t])=>`<option value="${v}"${v===tema?' selected':''}>${t}</option>`).join('')}</select></label><label>Nome no topo<input id="nomeofi" value="${esc(OR.oficina())}"></label></div>`:'')+
+    `<div class="g" style="grid-template-columns:repeat(3,1fr)">${Object.entries(SIT).map(([s,t])=>`<button type="button" data-f="${s}" aria-pressed="${s===filtro}"><span style="display:block;font-size:2rem">${b.lista.filter(p=>p.s===s).length}</span><span style="font-size:.8rem">${t}</span></button>`).join('')}</div>
+    <button type="button" data-novo style="margin-top:1rem">Novo projeto</button><h2>${SIT[filtro]}</h2>`+
+    (filtro==='a'?`<label>Filtrar por prioridade<select id="pri">${[['','Todas'],...Object.entries(P).map(([k,v])=>[k,v[1]])].map(([v,t])=>`<option value="${v}"${v===pri?' selected':''}>${t}</option>`).join('')}</select></label><p><small>Urgente: até 7 dias ou atrasado. Atenção: de 8 a 60 dias. Tranquilo: mais de 60.</small></p>`:'')+
+    (lista.map(p=>{const c=P[nivel(p)];return `<div style="background:var(--card);border:1px solid var(--line);${p.s==='a'?`border-left:10px solid ${c[0]};`:''}border-radius:6px;padding:.7rem;margin-bottom:.6rem"><b>${esc(p.d.nome||'Projeto sem nome')}</b><br><small>${esc(p.d.c.cli||'Cliente não informado')}</small>${p.s==='a'?`<br><small><b>${c[1]}</b>. ${prazo(p)}</small>`:''}<label>Data de entrega<input type="date" data-d="${p.id}" value="${esc(p.entrega||'')}"></label><select data-s="${p.id}" aria-label="Situação">${Object.entries(SIT).map(([s,t])=>`<option value="${s}"${s===p.s?' selected':''}>${t.replace(/s$/,'')}</option>`).join('')}</select><button type="button" class="mini" data-a="${p.id}">Abrir</button><button type="button" class="mini" data-x="${p.id}">${apagar===p.id?'Confirmar exclusão':'Excluir'}</button></div>`}).join('')||'<p>Nenhum projeto aqui.</p>');
+    relogio();
+  }
+  function abrir(p){
+    b.atual=p.id;salva();$('dent').value=p.entrega||'';
+    ids.forEach((i,n)=>$(i).value=String(arred(p.d.m[n]/k())).replace('.',','));
+    PJ.set(copia(p.d));OR.set(copia(p.d));
+    ['f','xf','pf'].forEach(i=>$(i).dispatchEvent(new Event('input')));
+    ini.hidden=true;ed.hidden=false;titulo.textContent='Projeto';$('et1').click();
+  }
+  ini.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+    if('cfg' in d)cfg=!cfg;
+    else if(d.f){filtro=d.f;apagar=null}
+    else if('novo' in d){const p={id:novoId(),s:'a',d:{nome:'',grupos:[],itens:[],c:{val:'7 dias'},m:padrao}};b.lista.unshift(p);return abrir(p)}
+    else if(d.a)return abrir(b.lista.find(p=>p.id===d.a));
+    else if(d.x){if(apagar!==d.x)apagar=d.x;else{b.lista=b.lista.filter(p=>p.id!==d.x);apagar=null;salva()}}
+    inicio();
+  });
+  ini.addEventListener('change',e=>{const t=e.target;
+    if(t.id==='tema'){tema=t.value;aplicaTema();try{localStorage.setItem('tema',tema)}catch(x){}return}
+    if(t.id==='nomeofi'){OR.nome(t.value.trim());titulo.textContent=OR.oficina()||'Minha marcenaria';return}
+    if(t.id==='pri'){pri=t.value;return inicio()}
+    if(t.dataset.d){b.lista.find(p=>p.id===t.dataset.d).entrega=t.value;salva();return inicio()}
+    const id=t.dataset.s;if(!id)return;b.lista.find(p=>p.id===id).s=e.target.value;salva();inicio()});
+  ['click','input'].forEach(ev=>ed.addEventListener(ev,()=>setTimeout(guarda,0)));
+  voltar.onclick=()=>{guarda();apagar=null;inicio()};
+  inicio();
+})();
+</script>
+</body>
+</html>
